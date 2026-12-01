@@ -262,7 +262,7 @@ export function ProjectsView({ onRef }: { onRef: (id: number) => void }) {
             {experience.diagram ? (
               <figure className="entry__figure">
                 <img
-                  src={experience.diagram.src}
+                  src={asset(experience.diagram.src)}
                   alt={experience.diagram.alt}
                   width={880}
                   height={300}

@@ -289,10 +289,20 @@ export default function Terminal({ onExit }: { onExit: () => void }) {
           <span className="term__where">{VIEW_LABELS[view].toUpperCase()}</span>
         </span>
         <span className="term__actions">
-          <button type="button" className="term__btn" onClick={() => window.print()}>
+          <a
+            className="term__btn"
+            href={asset("/RJ Farrales - NCAS Student Challenge.pdf")}
+            target="_blank"
+            rel="noreferrer"
+          >
             Portfolio PDF
-          </button>
-          <a className="term__btn" href={asset("/resume/")}>
+          </a>
+          <a
+            className="term__btn"
+            href={asset("/RJ Farrales - NCAS Student Challenge Resume.pdf")}
+            target="_blank"
+            rel="noreferrer"
+          >
             Resume PDF
           </a>
           <button type="button" className="term__btn" onClick={onExit}>

@@ -10,6 +10,7 @@ import {
   skills,
   summary,
 } from "@/content/portfolio";
+import { asset } from "@/lib/asset";
 import { withCitations } from "@/lib/citations";
 import ResumeDocument from "./ResumeDocument";
 
@@ -108,7 +109,7 @@ export default function Document() {
             {experience.diagram ? (
               <figure className="doc__figure">
                 <img
-                  src={experience.diagram.src}
+                  src={asset(experience.diagram.src)}
                   alt={experience.diagram.alt}
                   width={880}
                   height={300}
