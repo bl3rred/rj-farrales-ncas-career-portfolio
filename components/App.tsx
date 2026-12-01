@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import BootScreen from "./BootScreen";
 import ComputerScene, { type ScenePhase } from "./ComputerScene";
 import Terminal from "./Terminal";
 
@@ -61,7 +60,6 @@ export default function App({ printable }: { printable: ReactNode }) {
     setPhase("leaving");
   };
 
-  const booted = phase === "inside" || phase === "leaving";
 
   return (
     <>
@@ -76,11 +74,11 @@ export default function App({ printable }: { printable: ReactNode }) {
 
         {phase === "booting" || phase === "inside" || phase === "leaving" ? (
           <div className={`screen-layer is-${phase}`}>
-            {booted ? (
-              <Terminal onExit={exit} />
-            ) : (
-              <BootScreen onDone={() => setPhase("inside")} />
-            )}
+            <Terminal
+              boot={phase === "booting"}
+              onBooted={() => setPhase("inside")}
+              onExit={exit}
+            />
             <span className="screen-layer__glass" aria-hidden="true" />
           </div>
         ) : null}

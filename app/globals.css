@@ -1676,3 +1676,415 @@ body:has(.rshell) {
     padding-left: 14px;
   }
 }
+
+/* ------------------------------------------------------- console, one surface
+   Everything the machine prints uses the type it posts in: monospace, small,
+   left aligned, phosphor green with amber labels. No display type, no cards. */
+.term {
+  font-family: var(--mono);
+  font-size: clamp(12.5px, 1.3vh, 14px);
+  color: #cfe6d6;
+  background: #050a08;
+}
+
+.term__bar {
+  min-height: 34px;
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+}
+
+.term__out {
+  padding: 16px 22px 18px;
+  line-height: 1.55;
+}
+
+.term .view__echo,
+.term .home__dir,
+.term .skills,
+.term .roles,
+.term .refs,
+.term .help,
+.term .chain,
+.term .resume,
+.term .pathway {
+  font-family: var(--mono);
+}
+
+.term .view__prompt,
+.term .term__echo-prompt {
+  color: var(--amber);
+}
+
+.term .view__echo {
+  color: var(--muted);
+  font-size: 11.5px;
+  margin: 0 0 10px;
+}
+
+.term .view__title,
+.term .home__name {
+  margin: 0 0 3px;
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #e8fff0;
+}
+
+.term .view__note,
+.term .home__role {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.term .view__rule {
+  width: 100%;
+  height: 1px;
+  margin: 7px 0 12px;
+  background: currentColor;
+  opacity: 0.22;
+}
+
+.term .view__para {
+  margin: 0 0 9px;
+  font-size: inherit;
+  line-height: 1.6;
+  max-width: 94ch;
+}
+
+.term .view__label {
+  margin: 12px 0 4px;
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--green-dim);
+}
+
+.term .view__foot {
+  margin: 12px 0 0;
+  font-size: 11px;
+  color: var(--muted);
+  max-width: 90ch;
+}
+
+.term .cite {
+  color: var(--amber);
+}
+
+.term .home__hint {
+  margin: 12px 0 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* skills: one line of text per skill, tag in brackets */
+.term .skills__item {
+  display: block;
+  padding: 0 0 7px;
+  margin: 0;
+  border: 0;
+  background: none;
+}
+
+.term .skills__name {
+  margin: 0;
+  font-size: inherit;
+  font-weight: 600;
+  color: var(--amber);
+}
+
+.term .skills__evidence {
+  margin: 0;
+  font-size: inherit;
+  color: #cfe6d6;
+  max-width: 94ch;
+}
+
+.term .skills__tag {
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--green-dim);
+}
+
+/* entries: headers, then prose. No boxes. */
+.term .entry {
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.term .entry__top {
+  margin-bottom: 3px;
+}
+
+.term .entry__status {
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  color: var(--amber);
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.term .entry__title {
+  margin: 2px 0 0;
+  font-family: var(--mono);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #e8fff0;
+}
+
+.term .entry__meta {
+  margin: 0 0 5px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.term .entry__text {
+  margin: 0 0 6px;
+  font-size: inherit;
+  max-width: 94ch;
+}
+
+.term .entry__align {
+  margin: 6px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.term .entry__align-label {
+  margin: 0 0 2px;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--green-dim);
+}
+
+.term .entry__figure {
+  display: none;
+}
+
+/* roles */
+.term .role {
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+}
+
+.term .role__org {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #e8fff0;
+}
+
+.term .role__dates {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.term .role__title {
+  margin: 0 0 3px;
+  font-size: 11.5px;
+  color: var(--amber);
+}
+
+.term .role__bullets {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.term .role__bullets li {
+  font-size: inherit;
+  color: #cfe6d6;
+  max-width: 94ch;
+}
+
+.term .role__bullets li::before {
+  content: "- ";
+  color: var(--green-dim);
+}
+
+/* resume view: plain text, rules instead of paper */
+.term .resume {
+  border: 0;
+  padding: 0;
+  background: none;
+  font-size: inherit;
+  max-width: 100ch;
+}
+
+.term .resume__name {
+  font-family: var(--mono);
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #e8fff0;
+  border-bottom: 1px solid rgba(125, 243, 163, 0.3);
+  padding-bottom: 4px;
+}
+
+.term .resume__section {
+  color: var(--green-dim);
+  letter-spacing: 0.16em;
+  margin: 10px 0 3px;
+  border: 0;
+}
+
+.term .resume__row b {
+  color: var(--amber);
+  font-weight: 600;
+}
+
+.term .resume__dates {
+  color: var(--muted);
+}
+
+.term .resume__note {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* references and help keep the same grid as text */
+.term .refs__item {
+  border: 0;
+  padding: 0 0 7px;
+}
+
+.term .refs__num {
+  color: var(--amber);
+}
+
+.term .help th,
+.term .help td {
+  font-family: var(--mono);
+  font-size: inherit;
+  color: #cfe6d6;
+  border-color: rgba(125, 243, 163, 0.14);
+}
+
+.term .help th {
+  color: var(--amber);
+  font-weight: 500;
+}
+
+/* career: no card, just labelled lines */
+.term .pathway {
+  display: block;
+}
+
+.term .pathway__card {
+  margin: 10px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.term .card__label {
+  margin: 8px 0 1px;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--green-dim);
+}
+
+.term .card__value {
+  margin: 0;
+  font-size: inherit;
+}
+
+.term .card__centers li,
+.term .card__tags li {
+  font-size: 11.5px;
+  color: #cfe6d6;
+}
+
+.term .card__center-name {
+  color: var(--amber);
+}
+
+.term .chain__step {
+  display: block;
+  margin: 0 0 3px;
+}
+
+.term .chain__index {
+  color: var(--green-dim);
+}
+
+.term .chain__label {
+  color: var(--amber);
+}
+
+/* the post, printed into this same screen */
+.term__post {
+  margin: 0 0 12px;
+}
+
+.term__line {
+  margin: 0;
+  white-space: pre-wrap;
+  color: #cfe6d6;
+}
+
+.term__line.is-muted {
+  color: #8fae9b;
+}
+
+.term__line.is-bright {
+  color: #e8fff0;
+  letter-spacing: 0.06em;
+}
+
+.term__block {
+  display: inline-block;
+  width: 0.58em;
+  height: 1em;
+  vertical-align: -0.16em;
+  background: #bfe8cb;
+  animation: blink 1s steps(1) infinite;
+}
+
+.term__strike {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: #d8f5df;
+  transform-origin: 50% 50%;
+  animation: crt-strike 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* ascii figures */
+.ascii {
+  margin: 10px 0 0;
+}
+
+.ascii__art {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.18;
+  color: var(--green-dim);
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.ascii__cap {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: var(--muted);
+  max-width: 78ch;
+}

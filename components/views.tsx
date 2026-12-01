@@ -19,8 +19,6 @@ import {
   roles,
   skillGroups,
 } from "@/content/resume";
-import { asset } from "@/lib/asset";
-import UavBand from "./UavBand";
 
 /* ------------------------------------------------------------------ shared */
 
@@ -77,7 +75,7 @@ function ViewHead({
   return (
     <header className="view__head">
       <p className="view__echo">
-        <span className="view__prompt">rj@portfolio:~$</span> {command}
+        <span className="view__prompt">{"C:\RJ>"}</span> {command}
       </p>
       <h1 className="view__title" tabIndex={-1} id="view-title">
         {title}
@@ -93,6 +91,70 @@ function Body({ children }: { children: ReactNode }) {
 }
 
 /* -------------------------------------------------------------------- home */
+
+
+/* -------------------------------------------------------------------- ascii */
+
+const UAV = `
+     (A)                   (B)
+      o---------------------o
+      |          |          |
+      |   +------+------+   |
+      |   |   AEROTYPE  |   |
+      |   |   [ PI 5 ]  |   |
+      |   +------+------+   |
+      |          |          |
+      o----------+----------o
+     (D)         |        (C)
+               [CAM]
+                 |
+                 v
+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   terrain sweep . conceptual only
+`;
+
+const DIAGRAM = `
++-----------------------------+
+|          AIRFRAME           |
++--------------+--------------+
+               |
++--------------+--------------+
+|   CUBE ORANGE PLUS  /  FMU  |
++-------+---------------------+
+        |              |
+  +-----+------+  +----+------+
+  |  PI 5      |  |  77 GHz   |
+  |  + CAMERA  |  |  RADAR x2 |
+  +-----+------+  +----+------+
+        |              |
+        +-------+------+
+                |
++---------------+-------------+
+|    TELEMETRY / MAVSDK       |
++---------------+-------------+
+                |
++---------------+-------------+
+|       GROUND STATION        |
++-----------------------------+
+`;
+
+function Ascii({ art, label }: { art: string; label: string }) {
+  return (
+    <figure className="ascii">
+      <pre className="ascii__art">{art}</pre>
+      <figcaption className="ascii__cap">{label}</figcaption>
+    </figure>
+  );
+}
+
+function AsciiUav() {
+  return (
+    <Ascii
+      art={UAV}
+      label="Conceptual visualization: a generic multirotor over terrain. Not flight data, not Aerotype telemetry, and not a measurement."
+    />
+  );
+}
 
 const HOME_FILES: [string, string][] = [
   ["ABOUT.TXT", "Executive summary"],
@@ -133,7 +195,7 @@ export function HomeView() {
         6 file(s). Every section is a command; type <b>help</b> for the full list.
       </p>
 
-      <UavBand />
+      <AsciiUav />
     </>
   );
 }
@@ -235,17 +297,7 @@ export function ProjectsView() {
               </p>
             </div>
             {experience.diagram ? (
-              <figure className="entry__figure">
-                <img
-                  src={asset(experience.diagram.src)}
-                  alt={experience.diagram.alt}
-                  width={880}
-                  height={300}
-                  loading="lazy"
-                  decoding="async"
-                />
-                <figcaption>{experience.diagram.caption}</figcaption>
-              </figure>
+              <Ascii art={DIAGRAM} label={experience.diagram.caption} />
             ) : null}
           </article>
         ))}

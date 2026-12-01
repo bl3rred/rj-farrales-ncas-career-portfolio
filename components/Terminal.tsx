@@ -63,6 +63,24 @@ const PROMPT = "C:\\RJ>";
 const PORTFOLIO_PDF = "/RJ Farrales - NCAS Student Challenge.pdf";
 const RESUME_PDF = "/RJ Farrales - NCAS Student Challenge Resume.pdf";
 
+/** POST text, printed into the same screen the console uses. */
+const BOOT_LINES: { text: string; delay: number; muted?: boolean; bright?: boolean }[] = [
+  { text: "RJ BIOS v1.04    (C) 1996 Farrales Systems", delay: 240 },
+  { text: "CPU: 486DX2-66   Memory Test: 640K OK", delay: 220 },
+  { text: "", delay: 90 },
+  { text: "Detecting IDE drives ...", delay: 380 },
+  { text: "  Primary Master  : RJ-PORTFOLIO", delay: 180 },
+  { text: "  Primary Slave   : NONE", delay: 140 },
+  { text: "  Keyboard ........ detected", delay: 150 },
+  { text: "  Video ........... VGA 80x25", delay: 150 },
+  { text: "", delay: 150 },
+  { text: "Booting from hard disk ...", delay: 440 },
+  { text: "", delay: 180 },
+  { text: "Starting RJ PORTFOLIO", delay: 620, bright: true },
+  { text: "Loading CAREER.DAT ............. OK", delay: 220, muted: true },
+  { text: "", delay: 160 },
+];
+
 function distance(a: string, b: string): number {
   const m = a.length;
   const n = b.length;
@@ -83,10 +101,19 @@ const isView = (value: string): value is ViewId =>
   value === "home" || value === "help" || (ORDER as string[]).includes(value);
 
 /**
- * The terminal. Nothing on this surface is a link, a tab or a card: you type, it
- * answers. Sections are commands, the PDFs are commands, leaving is a command.
+ * The console. It posts into itself: the BIOS lines are the first output on this
+ * screen, and everything the commands print afterwards lands in the same stream,
+ * in the same type, with no second surface appearing.
  */
-export default function Terminal({ onExit }: { onExit: () => void }) {
+export default function Terminal({
+  boot = false,
+  onBooted,
+  onExit,
+}: {
+  boot?: boolean;
+  onBooted?: () => void;
+  onExit: () => void;
+}) {
   const [view, setView] = useState<ViewId>("home");
   const [stack, setStack] = useState<ViewId[]>([]);
   const [value, setValue] = useState("");
@@ -96,13 +123,64 @@ export default function Terminal({ onExit }: { onExit: () => void }) {
   const [cleared, setCleared] = useState(false);
   const [busy, setBusy] = useState(false);
 
+  const [bootLines, setBootLines] = useState<typeof BOOT_LINES>([]);
+  const [posting, setPosting] = useState(boot);
+
   const inputRef = useRef<HTMLInputElement>(null);
   const outRef = useRef<HTMLDivElement>(null);
+  const anchorRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<ViewId>("home");
+  const bootedRef = useRef(false);
+  const bootedCb = useRef(onBooted);
+  bootedCb.current = onBooted;
 
   useEffect(() => {
     viewRef.current = view;
   }, [view]);
+
+  // The machine posting, inside this screen.
+  useEffect(() => {
+    if (!boot || bootedRef.current) return;
+    let index = 0;
+    let timer = 0;
+    let cancelled = false;
+
+    const finish = () => {
+      if (cancelled || bootedRef.current) return;
+      bootedRef.current = true;
+      window.clearTimeout(timer);
+      window.removeEventListener("keydown", skip);
+      window.removeEventListener("pointerdown", skip);
+      setBootLines(BOOT_LINES);
+      setPosting(false);
+      bootedCb.current?.();
+      const node = outRef.current;
+      if (node) node.scrollTop = node.scrollHeight;
+      window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 40);
+    };
+
+    const step = () => {
+      index += 1;
+      setBootLines(BOOT_LINES.slice(0, index));
+      if (index >= BOOT_LINES.length) {
+        timer = window.setTimeout(finish, 420);
+        return;
+      }
+      timer = window.setTimeout(step, BOOT_LINES[index].delay);
+    };
+
+    const skip = () => finish();
+    timer = window.setTimeout(step, BOOT_LINES[0].delay);
+    window.addEventListener("keydown", skip);
+    window.addEventListener("pointerdown", skip);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      window.removeEventListener("keydown", skip);
+      window.removeEventListener("pointerdown", skip);
+    };
+  }, [boot]);
 
   const go = useCallback((next: ViewId, push = true) => {
     if (push && viewRef.current !== next) {
@@ -117,7 +195,6 @@ export default function Terminal({ onExit }: { onExit: () => void }) {
     window.setTimeout(() => setBusy(false), 140);
   }, []);
 
-  // Deep links: #skills opens the skills view directly.
   useEffect(() => {
     const fromHash = () => {
       const id = window.location.hash.replace("#", "");
@@ -139,11 +216,15 @@ export default function Terminal({ onExit }: { onExit: () => void }) {
     }
   }, [view]);
 
+  // Land on the new output, not on the top of the whole transcript.
   useEffect(() => {
     const node = outRef.current;
-    if (node) node.scrollTop = 0;
-    inputRef.current?.focus({ preventScroll: true });
-  }, [view, cleared]);
+    const anchor = anchorRef.current;
+    if (node && anchor) {
+      node.scrollTop = Math.max(0, anchor.offsetTop - node.offsetTop - 6);
+    }
+    if (!posting) inputRef.current?.focus({ preventScroll: true });
+  }, [view, cleared, posting]);
 
   const run = useCallback(
     (raw: string) => {
@@ -252,20 +333,20 @@ export default function Terminal({ onExit }: { onExit: () => void }) {
     }
   };
 
-  const echoed = useMemo(() => {
-    if (error) return error.command;
-    return null;
-  }, [error]);
+  const echoed = useMemo(() => (error ? error.command : null), [error]);
 
   return (
     <div
-      className={`term${busy ? " is-busy" : ""}`}
-      onMouseDown={() => inputRef.current?.focus({ preventScroll: true })}
-      onClick={() => inputRef.current?.focus({ preventScroll: true })}
+      className={`term${busy ? " is-busy" : ""}${posting ? " is-posting" : ""}`}
+      onMouseDown={() => {
+        if (!posting) inputRef.current?.focus({ preventScroll: true });
+      }}
     >
+      {posting ? <span className="term__strike" aria-hidden="true" /> : null}
+
       <header className="term__bar">
         <span className="term__brand">RJ@PORTFOLIO</span>
-        <span className="term__where">{VIEW_LABELS[view].toUpperCase()}</span>
+        <span className="term__where">{posting ? "POST" : VIEW_LABELS[view].toUpperCase()}</span>
       </header>
 
       <div
@@ -273,9 +354,27 @@ export default function Terminal({ onExit }: { onExit: () => void }) {
         ref={outRef}
         tabIndex={-1}
         role="region"
-        aria-label={`${VIEW_LABELS[view]} output`}
+        aria-label={posting ? "Boot output" : `${VIEW_LABELS[view]} output`}
       >
-        {error ? (
+        {bootLines.length ? (
+          <div className={`term__post${posting ? " is-live" : ""}`} aria-hidden={!posting}>
+            {bootLines.map((line, index) => (
+              <p
+                key={index}
+                className={`term__line${line.muted ? " is-muted" : ""}${line.bright ? " is-bright" : ""}`}
+              >
+                {line.text || "\u00A0"}
+              </p>
+            ))}
+            {posting ? (
+              <p className="term__line">
+                <span className="term__block" aria-hidden="true" />
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+
+        {!posting && error ? (
           <div className="term__error" role="alert">
             <p>
               <span className="term__echo-prompt">{PROMPT}</span> {echoed}
@@ -284,19 +383,20 @@ export default function Terminal({ onExit }: { onExit: () => void }) {
           </div>
         ) : null}
 
-        <p className="sr-only" aria-live="polite">
-          {cleared ? "Screen cleared" : `Showing ${VIEW_LABELS[view]}`}
-        </p>
+        {!posting ? (
+          <p className="sr-only" aria-live="polite">
+            {cleared ? "Screen cleared" : `Showing ${VIEW_LABELS[view]}`}
+          </p>
+        ) : null}
 
-        {cleared ? (
+        <div ref={anchorRef} aria-hidden="true" />
+
+        {posting ? null : cleared ? (
           <div className="term__cleared">
             <p className="view__echo">
-              <span className="view__prompt">{PROMPT}</span>
-              <span className="term__cursor" aria-hidden="true" />
+              <span className="view__prompt">{PROMPT}</span> cls
             </p>
-            <p className="term__cleared-hint">
-              Screen cleared. Type help, or the name of a section.
-            </p>
+            <p className="term__cleared-hint">Screen cleared. Type help, or a section name.</p>
           </div>
         ) : view === "home" ? (
           <HomeView />
@@ -319,32 +419,34 @@ export default function Terminal({ onExit }: { onExit: () => void }) {
         )}
       </div>
 
-      <form
-        className="term__input"
-        onSubmit={(event) => {
-          event.preventDefault();
-          run(value);
-          setValue("");
-        }}
-      >
-        <label className="sr-only" htmlFor="terminal-input">
-          Terminal command
-        </label>
-        <span className="term__prompt" aria-hidden="true">
-          {PROMPT}
-        </span>
-        <input
-          id="terminal-input"
-          ref={inputRef}
-          className="term__field"
-          value={value}
-          onChange={(event) => setValue(event.target.value)}
-          onKeyDown={onKeyDown}
-          autoComplete="off"
-          autoCapitalize="off"
-          spellCheck={false}
-        />
-      </form>
+      {posting ? null : (
+        <form
+          className="term__input"
+          onSubmit={(event) => {
+            event.preventDefault();
+            run(value);
+            setValue("");
+          }}
+        >
+          <label className="sr-only" htmlFor="terminal-input">
+            Terminal command
+          </label>
+          <span className="term__prompt" aria-hidden="true">
+            {PROMPT}
+          </span>
+          <input
+            id="terminal-input"
+            ref={inputRef}
+            className="term__field"
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
+            onKeyDown={onKeyDown}
+            autoComplete="off"
+            autoCapitalize="off"
+            spellCheck={false}
+          />
+        </form>
+      )}
     </div>
   );
 }
