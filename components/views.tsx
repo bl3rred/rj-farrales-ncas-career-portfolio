@@ -48,19 +48,16 @@ export const VIEW_LABELS: Record<ViewId, string> = {
 };
 
 /** Renders `[n]` markers as tappable phosphor citations that open the sources. */
-function Cite({ text, onRef }: { text: string; onRef: (id: number) => void }) {
+function Cite({ text }: { text: string }) {
   const parts = text.split(/(\[\d{1,2}\])/g);
   return (
     <>
       {parts.map((part, index) => {
         const match = /^\[(\d{1,2})\]$/.exec(part);
         if (!match) return <span key={index}>{part}</span>;
-        const id = Number(match[1]);
         return (
           <sup key={index} className="cite">
-            <button type="button" onClick={() => onRef(id)} aria-label={`Source ${id}`}>
-              {id}
-            </button>
+            {match[1]}
           </sup>
         );
       })}
@@ -97,77 +94,53 @@ function Body({ children }: { children: ReactNode }) {
 
 /* -------------------------------------------------------------------- home */
 
-export function HomeView({
-  onNavigate,
-  onCommand,
-}: {
-  onNavigate: (view: ViewId) => void;
-  onCommand: (command: string) => void;
-}) {
+const HOME_FILES: [string, string][] = [
+  ["ABOUT.TXT", "Executive summary"],
+  ["SKILLS.TXT", "Technical skills"],
+  ["PROJECTS.TXT", "Experiences and projects"],
+  ["RESUME.TXT", "One-page resume"],
+  ["CAREER.TXT", "NASA career pathway"],
+  ["REFS.TXT", "References"],
+];
+
+export function HomeView() {
   return (
     <>
+      <p className="view__echo">
+        <span className="view__prompt">C:\RJ&gt;</span> dir
+      </p>
       <header className="home">
-        <p className="home__kicker">
-          NCAS Student Challenge <span aria-hidden="true">/</span> Career Portfolio
-        </p>
         <h1 className="home__name" tabIndex={-1} id="view-title">
           Roland (RJ) Farrales
         </h1>
         <p className="home__role">
-          Aerospace engineering student · Mt. San Jacinto College
+          Aerospace engineering student, Mt. San Jacinto College
           <br />
           Target: guidance, navigation and control for uncrewed aerospace vehicles
         </p>
-        <div className="home__status" role="list">
-          <span role="listitem">
-            <b>SYSTEM</b> READY
-          </span>
-          <span role="listitem">
-            <b>SECTIONS</b> 06
-          </span>
-          <span role="listitem">
-            <b>SOURCES</b> 10
-          </span>
-          <span role="listitem">
-            <b>STATUS</b> APPLYING · SUMMER 2027 OSTEM
-          </span>
-        </div>
       </header>
 
-      <div className="home__grid">
-        <button type="button" className="home__jump" onClick={() => onNavigate("about")}>
-          <span>01</span> Executive Summary
-        </button>
-        <button type="button" className="home__jump" onClick={() => onNavigate("skills")}>
-          <span>02</span> Technical Skills
-        </button>
-        <button type="button" className="home__jump" onClick={() => onNavigate("projects")}>
-          <span>03</span> Experiences and Projects
-        </button>
-        <button type="button" className="home__jump" onClick={() => onNavigate("resume")}>
-          <span>04</span> Resume
-        </button>
-        <button type="button" className="home__jump" onClick={() => onNavigate("career")}>
-          <span>05</span> NASA Career Pathway
-        </button>
-        <button type="button" className="home__jump" onClick={() => onNavigate("references")}>
-          <span>06</span> References
-        </button>
-      </div>
-
-      <UavBand />
+      <ul className="home__dir">
+        {HOME_FILES.map(([file, description]) => (
+          <li key={file}>
+            <b>{file}</b>
+            <span>{description}</span>
+          </li>
+        ))}
+      </ul>
 
       <p className="home__hint">
-        Type <button type="button" onClick={() => onCommand("help")}>help</button> for every
-        command, or use the section strip above. Commands change this screen; nothing reloads.
+        6 file(s). Every section is a command; type <b>help</b> for the full list.
       </p>
+
+      <UavBand />
     </>
   );
 }
 
 /* ------------------------------------------------------------------- about */
 
-export function AboutView({ onRef }: { onRef: (id: number) => void }) {
+export function AboutView() {
   return (
     <>
       <ViewHead
@@ -178,7 +151,7 @@ export function AboutView({ onRef }: { onRef: (id: number) => void }) {
       <Body>
         {summary.map((paragraph, index) => (
           <p key={index} className="view__para">
-            <Cite text={paragraph} onRef={onRef} />
+            <Cite text={paragraph} />
           </p>
         ))}
       </Body>
@@ -232,7 +205,7 @@ export function SkillsView() {
 
 /* ---------------------------------------------------------------- projects */
 
-export function ProjectsView({ onRef }: { onRef: (id: number) => void }) {
+export function ProjectsView() {
   return (
     <>
       <ViewHead
@@ -253,12 +226,12 @@ export function ProjectsView({ onRef }: { onRef: (id: number) => void }) {
               </p>
             </div>
             <p className="entry__text">
-              <Cite text={experience.description} onRef={onRef} />
+              <Cite text={experience.description} />
             </p>
             <div className="entry__align">
               <p className="entry__align-label">NASA alignment</p>
               <p className="entry__text">
-                <Cite text={experience.alignment} onRef={onRef} />
+                <Cite text={experience.alignment} />
               </p>
             </div>
             {experience.diagram ? (
@@ -309,11 +282,8 @@ export function ExperienceView() {
           ))}
         </ol>
         <p className="view__foot">
-          The one-page resume condenses these roles with projects and skills.{" "}
-          <a className="view__link" href={asset("/resume/")}>
-            Open the resume page
-          </a>
-          .
+          The one-page resume condenses these roles with projects and skills. Type{" "}
+          <b>pdf resume</b> for it.
         </p>
       </Body>
     </>
@@ -406,10 +376,7 @@ export function ResumeView() {
         </div>
 
         <p className="view__foot">
-          <a className="view__link" href={asset("/resume/")}>
-            Open the one-page resume page
-          </a>{" "}
-          and print it to PDF. The screen view and the PDF use the same data.
+          Type <b>pdf resume</b> to open the printable copy of this page.
         </p>
       </Body>
     </>
@@ -418,7 +385,7 @@ export function ResumeView() {
 
 /* ------------------------------------------------------------------ career */
 
-export function CareerView({ onRef }: { onRef: (id: number) => void }) {
+export function CareerView() {
   return (
     <>
       <ViewHead
@@ -431,7 +398,7 @@ export function CareerView({ onRef }: { onRef: (id: number) => void }) {
           <div className="pathway__prose">
             {pathway.paragraphs.map((paragraph, index) => (
               <p key={index} className="view__para">
-                <Cite text={paragraph} onRef={onRef} />
+                <Cite text={paragraph} />
               </p>
             ))}
           </div>
@@ -476,11 +443,7 @@ export function CareerView({ onRef }: { onRef: (id: number) => void }) {
 
 /* -------------------------------------------------------------- references */
 
-export function ReferencesView({
-  highlight,
-}: {
-  highlight: number | null;
-}) {
+export function ReferencesView() {
   return (
     <>
       <ViewHead
@@ -498,7 +461,7 @@ export function ReferencesView({
             <li
               key={reference.id}
               id={`ref-${reference.id}`}
-              className={`refs__item${highlight === reference.id ? " is-hit" : ""}`}
+              className="refs__item"
             >
               <span className="refs__num">[{reference.id}]</span>
               <span className="refs__body">
@@ -554,7 +517,7 @@ const HELP_ROWS: [string, string, string][] = [
   ["exit", "quit", "Return to the physical machine"],
 ];
 
-export function HelpView({ onCommand }: { onCommand: (command: string) => void }) {
+export function HelpView() {
   return (
     <>
       <ViewHead command="help" title="Command Reference" note="Every command works" />
@@ -570,9 +533,7 @@ export function HelpView({ onCommand }: { onCommand: (command: string) => void }
             {HELP_ROWS.map(([command, alias, description]) => (
               <tr key={command}>
                 <th scope="row">
-                  <button type="button" className="help__run" onClick={() => onCommand(command)}>
-                    {command}
-                  </button>
+                  {command}
                   {alias ? <span className="help__alias"> ({alias})</span> : null}
                 </th>
                 <td>{description}</td>
@@ -581,8 +542,7 @@ export function HelpView({ onCommand }: { onCommand: (command: string) => void }
           </tbody>
         </table>
         <p className="view__foot">
-          Arrow keys walk the history. Tab completes. Every section is also a button in the strip
-          above the screen. {conceptualNotice}
+          Arrow keys walk the history, Tab completes a command. {conceptualNotice}
         </p>
       </Body>
     </>

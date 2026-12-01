@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import BootScreen from "./BootScreen";
 import ComputerScene, { type ScenePhase } from "./ComputerScene";
 import Terminal from "./Terminal";
 
@@ -17,13 +18,9 @@ const VIEWS = [
 ];
 
 /**
- * One scene, two surfaces. The 3D workstation stays mounted for the whole visit:
- * the camera flies to the glass, the terminal is composited inside that same
- * screen, and leaving pulls the camera back out. Nothing cross-fades between two
- * separate pages, so the move reads as one continuous shot.
- *
- * The printable portfolio is always mounted but only shown by print.css, so the
- * PDF can never drift from the content the terminal displays.
+ * One scene. The workstation sits switched off until you enter: the camera flies
+ * to the glass, the tube comes up on the same screen, the machine posts, and the
+ * prompt appears. The 3D canvas never unmounts, so nothing cuts.
  */
 export default function App({ printable }: { printable: ReactNode }) {
   const [phase, setPhase] = useState<ScenePhase>("door");
@@ -43,7 +40,7 @@ export default function App({ printable }: { printable: ReactNode }) {
     };
   }, []);
 
-  // A deep link (#skills) starts already seated at the screen.
+  // A deep link (#skills) starts already at the prompt.
   useEffect(() => {
     const id = window.location.hash.replace("#", "");
     if (VIEWS.includes(id)) {
@@ -64,14 +61,7 @@ export default function App({ printable }: { printable: ReactNode }) {
     setPhase("leaving");
   };
 
-  const layerClass = [
-    "screen-layer",
-    `is-${phase}`,
-    snap ? "is-snap" : "",
-    phase === "inside" ? "" : "is-moving",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const booted = phase === "inside" || phase === "leaving";
 
   return (
     <>
@@ -80,13 +70,17 @@ export default function App({ printable }: { printable: ReactNode }) {
           phase={phase}
           snap={snap}
           onBegin={begin}
-          onArrive={() => setPhase("inside")}
+          onArrive={() => setPhase("booting")}
           onReturned={() => setPhase("door")}
         />
 
-        {phase !== "door" ? (
-          <div className={layerClass}>
-            <Terminal onExit={exit} />
+        {phase === "booting" || phase === "inside" || phase === "leaving" ? (
+          <div className={`screen-layer is-${phase}`}>
+            {booted ? (
+              <Terminal onExit={exit} />
+            ) : (
+              <BootScreen onDone={() => setPhase("inside")} />
+            )}
             <span className="screen-layer__glass" aria-hidden="true" />
           </div>
         ) : null}

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { asset } from "@/lib/asset";
 
-export type ScenePhase = "door" | "entering" | "inside" | "leaving";
+export type ScenePhase = "door" | "entering" | "booting" | "inside" | "leaving";
 
 interface ComputerSceneProps {
   phase: ScenePhase;
@@ -147,49 +147,35 @@ export default function ComputerScene({
         }
         glassGeometry.computeVertexNormals();
 
+        // The tube is off: dark phosphor with one soft reflection and a vignette.
         const screenCanvas = document.createElement("canvas");
-        screenCanvas.width = 512;
-        screenCanvas.height = 384;
+        screenCanvas.width = 256;
+        screenCanvas.height = 192;
         const ctx = screenCanvas.getContext("2d");
         if (ctx) {
-          ctx.fillStyle = "#b06f0d";
-          ctx.fillRect(0, 0, 512, 384);
-          const gradient = ctx.createRadialGradient(256, 192, 60, 256, 192, 430);
-          gradient.addColorStop(0, "rgba(255,196,104,0.22)");
-          gradient.addColorStop(1, "rgba(40,22,0,0.30)");
-          ctx.fillStyle = gradient;
-          ctx.fillRect(0, 0, 512, 384);
-          ctx.fillStyle = "rgba(38,21,0,0.86)";
-          ctx.font = "600 15px ui-monospace, Menlo, Consolas, monospace";
-          const lines = [
-            "AEROTYPE DEVELOPMENTAL SYSTEMS",
-            "",
-            "POST ....... GUIDANCE / NAV",
-            "POST ....... PERCEPTION",
-            "POST ....... SYSTEMS TEST",
-            "",
-            "CAREER PORTFOLIO",
-            "[ CLICK THE SCREEN ]",
-          ];
-          lines.forEach((line, index) => ctx.fillText(line, 40, 78 + index * 30));
-          ctx.strokeStyle = "rgba(38,21,0,0.22)";
-          for (let y = 0; y < 384; y += 4) {
-            ctx.beginPath();
-            ctx.moveTo(0, y);
-            ctx.lineTo(512, y);
-            ctx.stroke();
-          }
+          ctx.fillStyle = "#080b0a";
+          ctx.fillRect(0, 0, 256, 192);
+          const sheen = ctx.createLinearGradient(40, 0, 210, 192);
+          sheen.addColorStop(0, "rgba(150,170,158,0.10)");
+          sheen.addColorStop(0.45, "rgba(150,170,158,0.02)");
+          sheen.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = sheen;
+          ctx.fillRect(0, 0, 256, 192);
+          const vignette = ctx.createRadialGradient(128, 96, 40, 128, 96, 150);
+          vignette.addColorStop(0, "rgba(0,0,0,0)");
+          vignette.addColorStop(1, "rgba(0,0,0,0.34)");
+          ctx.fillStyle = vignette;
+          ctx.fillRect(0, 0, 256, 192);
         }
         const screenTexture = new THREE.CanvasTexture(screenCanvas);
         screenTexture.colorSpace = THREE.SRGBColorSpace;
 
         const screenMaterial = new THREE.MeshStandardMaterial({
           map: screenTexture,
-          emissive: new THREE.Color(0xff9d18),
-          emissiveMap: screenTexture,
-          emissiveIntensity: 0.5,
-          roughness: 0.62,
-          metalness: 0.0,
+          emissive: new THREE.Color(0x000000),
+          emissiveIntensity: 0,
+          roughness: 0.58,
+          metalness: 0.03,
         });
         const glass = new THREE.Mesh(glassGeometry, screenMaterial);
         glass.position.set(0, 0.02, 0.375);
@@ -376,7 +362,9 @@ export default function ComputerScene({
 
         const start = performance.now();
         const render = (now: number) => {
-          const want = phaseRef.current;
+          // The tube is up while it posts; the camera work is the same as seated.
+          const rawPhase = phaseRef.current;
+          const want: ScenePhase = rawPhase === "booting" ? "inside" : rawPhase;
 
           if (want !== mode) {
             if (want === "entering" || want === "leaving") {
@@ -401,23 +389,12 @@ export default function ComputerScene({
             const lookAt = mode === "entering" ? glassCentre : homeTarget;
             camera.lookAt(lookAt);
 
-            if (mode === "entering") {
-              screenMaterial.emissiveIntensity = 0.5 + eased * 1.6;
-              screenMaterial.emissive.lerpColors(
-                new THREE.Color(0xff9d18),
-                new THREE.Color(0x2ee06a),
-                Math.max(0, (eased - 0.45) / 0.55),
-              );
-              fill.intensity = 1.6 + eased * 4;
-            } else {
-              screenMaterial.emissiveIntensity = 0.5 + (1 - eased) * 1.6;
-              screenMaterial.emissive.lerpColors(
-                new THREE.Color(0xff9d18),
-                new THREE.Color(0x2ee06a),
-                Math.max(0, (1 - eased - 0.45) / 0.55),
-              );
-              fill.intensity = 1.6 + (1 - eased) * 4;
-            }
+            // Phosphor strike: black until the last third of the move, then a
+            // quick rise to a dim green glow that the boot screen sits on.
+            const strike = Math.max(0, (eased - 0.74) / 0.26);
+            screenMaterial.emissiveIntensity = strike * 0.75;
+            screenMaterial.emissive.setRGB(0.1 * strike, 0.62 * strike, 0.3 * strike);
+            fill.intensity = 1.6 + strike * 2.4;
 
             if (p >= 1) {
               mode = mode === "entering" ? "inside" : "door";
@@ -430,13 +407,13 @@ export default function ComputerScene({
             camera.position.y = home.y + Math.sin(t * 0.31) * 0.014;
             camera.lookAt(homeTarget);
             fill.intensity = 1.6 + Math.sin(t * 2.4) * 0.14;
-            screenMaterial.emissiveIntensity = hovering ? 0.95 : 0.5;
-            screenMaterial.emissive.setHex(0xff9d18);
+            screenMaterial.emissiveIntensity = 0;
           } else {
             // Inside: hold, and keep a slow phosphor breath so the frame behind
             // the terminal stays alive rather than freezing.
             const t = (now - start) / 1000;
-            fill.intensity = 2.6 + Math.sin(t * 0.9) * 0.12;
+            fill.intensity = 2.4 + Math.sin(t * 0.9) * 0.12;
+            screenMaterial.emissiveIntensity = 0.28;
           }
 
           // While the terminal covers the glass there is little to redraw.

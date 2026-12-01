@@ -58,7 +58,10 @@ const ALIASES: Record<string, string> = {
   quit: "exit",
 };
 
-const CHIPS = ["help", "about", "projects", "career", "resume"];
+const PROMPT = "C:\\RJ>";
+
+const PORTFOLIO_PDF = "/RJ Farrales - NCAS Student Challenge.pdf";
+const RESUME_PDF = "/RJ Farrales - NCAS Student Challenge Resume.pdf";
 
 function distance(a: string, b: string): number {
   const m = a.length;
@@ -79,6 +82,10 @@ function distance(a: string, b: string): number {
 const isView = (value: string): value is ViewId =>
   value === "home" || value === "help" || (ORDER as string[]).includes(value);
 
+/**
+ * The terminal. Nothing on this surface is a link, a tab or a card: you type, it
+ * answers. Sections are commands, the PDFs are commands, leaving is a command.
+ */
 export default function Terminal({ onExit }: { onExit: () => void }) {
   const [view, setView] = useState<ViewId>("home");
   const [stack, setStack] = useState<ViewId[]>([]);
@@ -87,7 +94,6 @@ export default function Terminal({ onExit }: { onExit: () => void }) {
   const [historyIndex, setHistoryIndex] = useState(-1);
   const [error, setError] = useState<{ command: string; hint: string } | null>(null);
   const [cleared, setCleared] = useState(false);
-  const [highlight, setHighlight] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
@@ -133,24 +139,11 @@ export default function Terminal({ onExit }: { onExit: () => void }) {
     }
   }, [view]);
 
-  // Move focus to the view heading and reset the reading position.
   useEffect(() => {
     const node = outRef.current;
     if (node) node.scrollTop = 0;
-    const heading = document.getElementById("view-title");
-    heading?.focus({ preventScroll: true });
+    inputRef.current?.focus({ preventScroll: true });
   }, [view, cleared]);
-
-  const openReference = useCallback(
-    (id: number) => {
-      setHighlight(id);
-      go("references");
-      window.setTimeout(() => {
-        document.getElementById(`ref-${id}`)?.scrollIntoView({ block: "center" });
-      }, 60);
-    },
-    [go],
-  );
 
   const run = useCallback(
     (raw: string) => {
@@ -187,7 +180,9 @@ export default function Terminal({ onExit }: { onExit: () => void }) {
       }
 
       if (name === "pdf") {
-        window.print();
+        const target = rest[0]?.toLowerCase();
+        const file = target === "resume" || target === "cv" ? RESUME_PDF : PORTFOLIO_PDF;
+        window.open(asset(file), "_blank", "noopener");
         return;
       }
 
@@ -214,19 +209,12 @@ export default function Terminal({ onExit }: { onExit: () => void }) {
         hint:
           suggestion.d <= 2
             ? `Did you mean "${suggestion.name}"? Type help for the full list.`
-            : "Type help for the full list, or use the section strip above.",
+            : "Type help for the full list.",
       });
       setCleared(false);
     },
     [go, onExit, stack],
   );
-
-  const chips = useMemo(() => {
-    const query = value.trim().toLowerCase();
-    if (!query) return CHIPS;
-    const matches = COMMANDS.filter((command) => command.startsWith(query));
-    return matches.length ? matches.slice(0, 5) : CHIPS;
-  }, [value]);
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "ArrowUp") {
@@ -264,80 +252,33 @@ export default function Terminal({ onExit }: { onExit: () => void }) {
     }
   };
 
-  useEffect(() => {
-    const onGlobal = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        inputRef.current?.focus();
-      }
-    };
-    window.addEventListener("keydown", onGlobal);
-    return () => window.removeEventListener("keydown", onGlobal);
-  }, []);
-
-  const index = ORDER.indexOf(view);
+  const echoed = useMemo(() => {
+    if (error) return error.command;
+    return null;
+  }, [error]);
 
   return (
-    <div className={`term${busy ? " is-busy" : ""}`}>
+    <div
+      className={`term${busy ? " is-busy" : ""}`}
+      onMouseDown={() => inputRef.current?.focus({ preventScroll: true })}
+      onClick={() => inputRef.current?.focus({ preventScroll: true })}
+    >
       <header className="term__bar">
-        <span className="term__brand">
-          <span className="term__led" aria-hidden="true" />
-          RJ@PORTFOLIO
-          <span className="term__sep" aria-hidden="true">
-            /
-          </span>
-          <span className="term__where">{VIEW_LABELS[view].toUpperCase()}</span>
-        </span>
-        <span className="term__actions">
-          <a
-            className="term__btn"
-            href={asset("/RJ Farrales - NCAS Student Challenge.pdf")}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Portfolio PDF
-          </a>
-          <a
-            className="term__btn"
-            href={asset("/RJ Farrales - NCAS Student Challenge Resume.pdf")}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Resume PDF
-          </a>
-          <button type="button" className="term__btn" onClick={onExit}>
-            Exit
-          </button>
-        </span>
+        <span className="term__brand">RJ@PORTFOLIO</span>
+        <span className="term__where">{VIEW_LABELS[view].toUpperCase()}</span>
       </header>
-
-      <nav className="term__strip" aria-label="Portfolio sections">
-        {ORDER.map((id, i) => (
-          <button
-            key={id}
-            type="button"
-            className="term__tab"
-            aria-current={view === id ? "page" : undefined}
-            onClick={() => go(id)}
-          >
-            <span className="term__tabnum">{String(i + 1).padStart(2, "0")}</span>
-            {VIEW_LABELS[id]}
-          </button>
-        ))}
-      </nav>
 
       <div
         className="term__out"
         ref={outRef}
-        tabIndex={0}
+        tabIndex={-1}
         role="region"
         aria-label={`${VIEW_LABELS[view]} output`}
       >
         {error ? (
           <div className="term__error" role="alert">
             <p>
-              <span className="term__error-tag">ERR</span> command not found:{" "}
-              <b>{error.command}</b>
+              <span className="term__echo-prompt">{PROMPT}</span> {echoed}
             </p>
             <p className="term__error-hint">{error.hint}</p>
           </div>
@@ -350,31 +291,31 @@ export default function Terminal({ onExit }: { onExit: () => void }) {
         {cleared ? (
           <div className="term__cleared">
             <p className="view__echo">
-              <span className="view__prompt">rj@portfolio:~$</span>
+              <span className="view__prompt">{PROMPT}</span>
               <span className="term__cursor" aria-hidden="true" />
             </p>
             <p className="term__cleared-hint">
-              Screen cleared. Type help, or pick a section from the strip.
+              Screen cleared. Type help, or the name of a section.
             </p>
           </div>
         ) : view === "home" ? (
-          <HomeView onNavigate={go} onCommand={run} />
+          <HomeView />
         ) : view === "about" ? (
-          <AboutView onRef={openReference} />
+          <AboutView />
         ) : view === "skills" ? (
           <SkillsView />
         ) : view === "projects" ? (
-          <ProjectsView onRef={openReference} />
+          <ProjectsView />
         ) : view === "experience" ? (
           <ExperienceView />
         ) : view === "resume" ? (
           <ResumeView />
         ) : view === "career" ? (
-          <CareerView onRef={openReference} />
+          <CareerView />
         ) : view === "references" ? (
-          <ReferencesView highlight={highlight} />
+          <ReferencesView />
         ) : (
-          <HelpView onCommand={run} />
+          <HelpView />
         )}
       </div>
 
@@ -390,7 +331,7 @@ export default function Terminal({ onExit }: { onExit: () => void }) {
           Terminal command
         </label>
         <span className="term__prompt" aria-hidden="true">
-          rj@portfolio:~$
+          {PROMPT}
         </span>
         <input
           id="terminal-input"
@@ -399,41 +340,11 @@ export default function Terminal({ onExit }: { onExit: () => void }) {
           value={value}
           onChange={(event) => setValue(event.target.value)}
           onKeyDown={onKeyDown}
-          placeholder="type help"
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}
-          aria-describedby="term-status"
         />
       </form>
-
-      <div className="term__footer">
-        <div className="term__chips" aria-label="Command suggestions">
-          {chips.map((chip) => (
-            <button
-              key={chip}
-              type="button"
-              className="chip"
-              onClick={() => {
-                run(chip);
-                setValue("");
-                inputRef.current?.focus();
-              }}
-            >
-              {chip}
-            </button>
-          ))}
-        </div>
-        <p className="term__status" id="term-status">
-          <span>
-            {view === "home" ? "HOME" : `${String(index + 1).padStart(2, "0")}/07`} ·{" "}
-            {VIEW_LABELS[view].toUpperCase()}
-          </span>
-          <span className="term__status-keys">
-            ↑↓ history · TAB complete · ⌘K focus · {stack.length ? "back available" : "no history"}
-          </span>
-        </p>
-      </div>
     </div>
   );
 }

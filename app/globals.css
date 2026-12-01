@@ -178,6 +178,7 @@ button {
 }
 
 .scene.is-entering .scene__chrome,
+.scene.is-booting .scene__chrome,
 .scene.is-inside .scene__chrome,
 .scene.is-leaving .scene__chrome {
   opacity: 0;
@@ -249,7 +250,7 @@ button {
   position: relative;
   height: 100%;
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   background:
     radial-gradient(120% 80% at 50% -10%, rgba(125, 243, 163, 0.07), transparent 60%),
     var(--ink);
@@ -1552,4 +1553,126 @@ body:has(.rshell) {
   font-size: 12.5px;
   line-height: 1.45;
   color: var(--muted);
+}
+
+/* ------------------------------------------------------------------- boot
+   The tube coming up on the glass: a CRT strike, then a BIOS post. Everything
+   is monospace and left-aligned, like the machine it is pretending to be. */
+.boot {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 50% 45%, #0a1410 0%, #050807 70%, #020403 100%);
+  font-family: var(--mono);
+  color: #cfe6d6;
+  cursor: default;
+}
+
+.boot__flash {
+  position: absolute;
+  inset: 0;
+  background: #d8f5df;
+  transform-origin: 50% 50%;
+  animation: crt-strike 560ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  pointer-events: none;
+}
+
+@keyframes crt-strike {
+  0% {
+    transform: scaleY(0.004) scaleX(0.6);
+    opacity: 1;
+  }
+  30% {
+    transform: scaleY(0.02) scaleX(1);
+    opacity: 1;
+  }
+  55% {
+    transform: scaleY(1) scaleX(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scaleY(1) scaleX(1);
+    opacity: 0;
+  }
+}
+
+.boot__text {
+  position: absolute;
+  inset: clamp(16px, 3vh, 34px) clamp(18px, 3vw, 40px);
+  font-size: clamp(12px, 1.45vh, 15px);
+  line-height: 1.55;
+  text-shadow: 0 0 6px rgba(125, 243, 163, 0.35);
+}
+
+.boot__line {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.boot__line.is-muted {
+  color: #8fae9b;
+}
+
+.boot__line.is-bright {
+  color: #e8fff0;
+  letter-spacing: 0.06em;
+}
+
+.boot__block {
+  display: inline-block;
+  width: 0.62em;
+  height: 1.02em;
+  vertical-align: -0.16em;
+  background: #bfe8cb;
+  animation: blink 1s steps(1) infinite;
+}
+
+.boot__skip {
+  position: absolute;
+  right: clamp(18px, 3vw, 40px);
+  bottom: clamp(12px, 2.4vh, 26px);
+  margin: 0;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(143, 174, 155, 0.65);
+}
+
+/* ------------------------------------------------------------------- home */
+.home__dir {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  font-family: var(--mono);
+  font-size: 13.5px;
+}
+
+.home__dir li {
+  display: grid;
+  grid-template-columns: minmax(120px, 170px) 1fr;
+  gap: 0 16px;
+  padding: 1px 0;
+}
+
+.home__dir b {
+  color: var(--amber);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.home__dir span {
+  color: var(--muted);
+}
+
+@media (max-width: 560px) {
+  .home__dir li {
+    grid-template-columns: 1fr;
+  }
+  .home__dir span {
+    padding-left: 14px;
+  }
 }
