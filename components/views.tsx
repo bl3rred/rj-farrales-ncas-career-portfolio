@@ -10,7 +10,9 @@ import {
   summary,
 } from "@/content/portfolio";
 import {
+  additionalRoles,
   education,
+  educationGoal,
   honors,
   projects as resumeProjects,
   resumeHeader,
@@ -291,7 +293,7 @@ export function ExperienceView() {
       />
       <Body>
         <ol className="roles">
-          {roles.map((role) => (
+          {[...roles, ...additionalRoles].map((role) => (
             <li key={role.org} className="role">
               <div className="role__top">
                 <h2 className="role__org">{role.org}</h2>
@@ -332,20 +334,29 @@ export function ResumeView() {
         <div className="resume">
           <p className="resume__name">{resumeHeader.name}</p>
           <p className="resume__contact">
-            {resumeHeader.location} · {resumeHeader.links.map((link) => link.label).join(" · ")}
+            {resumeHeader.email} · {resumeHeader.phone} ·{" "}
+            {resumeHeader.links.map((link) => link.label).join(" · ")}
           </p>
-          <p className="resume__status">{resumeHeader.status}</p>
+          <p className="resume__status">
+            {resumeHeader.location} · {resumeHeader.status}
+          </p>
 
           <p className="resume__section">Education</p>
           {education.map((item) => (
-            <div key={item.detail} className="resume__row">
-              <span>{item.detail}</span>
-              <span className="resume__dates">{item.dates}</span>
+            <div key={item.school} className="resume__block">
+              <div className="resume__row">
+                <span>
+                  <b>{item.school}</b> — {item.detail}
+                </span>
+                <span className="resume__dates">{item.dates}</span>
+              </div>
+              <p className="resume__note">{item.note}</p>
+              <p className="resume__note">{educationGoal}</p>
             </div>
           ))}
 
           <p className="resume__section">Experience</p>
-          {roles.map((role) => (
+          {[...roles, ...additionalRoles].map((role) => (
             <div key={role.org} className="resume__block">
               <div className="resume__row">
                 <span>
@@ -386,7 +397,7 @@ export function ResumeView() {
             </div>
           ))}
 
-          <p className="resume__section">Honors</p>
+          <p className="resume__section">Awards &amp; Competitions</p>
           <ul className="resume__honors">
             {honors.map((honor) => (
               <li key={honor}>{honor}</li>

@@ -1,11 +1,4 @@
-import {
-  education,
-  honors,
-  projects,
-  resumeHeader,
-  roles,
-  skillGroups,
-} from "@/content/resume";
+import { additionalRoles, education, educationGoal, honors, projects, resumeHeader, roles, skillGroups } from "@/content/resume";
 
 /**
  * The one-page resume. Same data as the terminal's resume view, laid out for
@@ -18,30 +11,39 @@ export default function ResumeDocument() {
       <header className="rdoc__head">
         <p className="rdoc__name">{resumeHeader.name}</p>
         <p className="rdoc__contact">
-          {resumeHeader.location}
+          <a href={`mailto:${resumeHeader.email}`}>{resumeHeader.email}</a>
+          <span> | </span>
           {resumeHeader.links.map((link) => (
             <span key={link.href}>
-              {" | "}
               <a href={link.href}>{link.label}</a>
+              <span> | </span>
             </span>
           ))}
+          <span>{resumeHeader.phone}</span>
+          <span> | </span>
+          <span>{resumeHeader.status}</span>
         </p>
-        <p className="rdoc__status">{resumeHeader.status}</p>
       </header>
 
       <section className="rdoc__section">
         <h2 className="rdoc__h">Education</h2>
         {education.map((item) => (
-          <div key={item.detail} className="rdoc__row">
-            <span>{item.detail}</span>
-            <span className="rdoc__dates">{item.dates}</span>
+          <div key={item.school} className="rdoc__block">
+            <div className="rdoc__row">
+              <span>
+                <b>{item.school}</b> — {item.detail}
+              </span>
+              <span className="rdoc__dates">{item.dates}</span>
+            </div>
+            <p className="rdoc__note">{item.note}</p>
+            <p className="rdoc__note">{educationGoal}</p>
           </div>
         ))}
       </section>
 
       <section className="rdoc__section">
         <h2 className="rdoc__h">Experience</h2>
-        {roles.map((role) => (
+        {[...roles, ...additionalRoles].map((role) => (
           <div key={role.org} className="rdoc__block">
             <div className="rdoc__row">
               <span>
@@ -79,7 +81,7 @@ export default function ResumeDocument() {
       </section>
 
       <section className="rdoc__section">
-        <h2 className="rdoc__h">Technical Skills</h2>
+        <h2 className="rdoc__h">Skills</h2>
         {skillGroups.map((group) => (
           <p key={group.label} className="rdoc__skill">
             <b>{group.label}:</b> {group.items}
@@ -88,7 +90,7 @@ export default function ResumeDocument() {
       </section>
 
       <section className="rdoc__section">
-        <h2 className="rdoc__h">Honors</h2>
+        <h2 className="rdoc__h">Awards &amp; Competitions</h2>
         <ul className="rdoc__bullets">
           {honors.map((honor) => (
             <li key={honor}>{honor}</li>

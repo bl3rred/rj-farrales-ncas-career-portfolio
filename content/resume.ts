@@ -1,8 +1,7 @@
 /**
- * Resume content. Facts are taken from the supplied resume knowledge base in the
- * build brief. Where a date or figure was not supplied it is omitted rather than
- * guessed. The one-page PDF uses `roles` and `projects` exactly as they appear
- * here; the terminal's experience view also lists `additionalRoles`.
+ * Resume content, transcribed from the supplied resume PDF. This is the canonical
+ * source: the terminal's resume view, the standalone page and the portfolio PDF all
+ * render from these objects.
  */
 
 export interface ResumeRole {
@@ -22,28 +21,28 @@ export interface ResumeProject {
 export const resumeHeader = {
   name: "Roland (RJ) Farrales",
   location: "Temecula, California",
+  email: "rfarrales25@gmail.com",
+  phone: "619-606-7321",
   links: [
     {
-      label: "linkedin.com/in/roland-farrales-0aa69a376",
+      label: "LinkedIn",
       href: "https://www.linkedin.com/in/roland-farrales-0aa69a376",
     },
-    { label: "github.com/bl3rred", href: "https://github.com/bl3rred" },
+    { label: "GitHub", href: "https://github.com/bl3rred" },
   ],
-  status: "U.S. Citizen · Clearance Eligible",
+  status: "U.S. Citizen | Clearance Eligible",
 };
 
 export const education = [
   {
     school: "Mt. San Jacinto College",
-    detail: "A.S. Mathematics, Mt. San Jacinto College",
-    dates: "May 2027",
-  },
-  {
-    school: "B.S. Aerospace Engineering",
-    detail: "Expected B.S. in Aerospace Engineering: May 2029",
-    dates: "May 2029",
+    detail: "Aerospace Engineering Transfer, A.S. Mathematics",
+    dates: "Jun 2025 – May 2027",
+    note: "Relevant coursework: Linear Algebra, Physics: Mechanics and Waves, C++ Programming, AutoCAD.",
   },
 ];
+
+export const educationGoal = "Expected B.S. in Aerospace Engineering: May 2029";
 
 export const roles: ResumeRole[] = [
   {
@@ -51,105 +50,80 @@ export const roles: ResumeRole[] = [
     role: "Co-Founder / Lead Engineer",
     dates: "Jun 2025 – Present",
     bullets: [
-      "Lead design and integration for an autonomous UAS for GPS-denied search and rescue.",
-      "Integrate Cube Orange Plus, Raspberry Pi 5, cameras and dual 77 GHz radar.",
-      "Secured $2,000+ in funding and hardware support from ArduPilot and Hexsoon.",
-    ],
-  },
-  {
-    org: "NASA International Space Apps Challenge, Temecula",
-    role: "Local Lead",
-    dates: "Jul 2026 – Present",
-    bullets: [
-      "Lead the local NASA hackathon edition; 200+ combined registrant estimate.",
-      "Built sponsorships with Adobe, Mouser Electronics and Pico Technology.",
-      "Pivoted to virtual delivery after a venue disruption, keeping the schedule.",
+      "Co-founded Aerotype to develop autonomous UAS prototypes for GPS-denied search-and-rescue.",
+      "Integrated Cube Orange Plus, Raspberry Pi 5, cameras, and dual 77 GHz radar into a UAS stack.",
+      "Secured $2,000+ in hardware and technical support through ArduPilot and Hexsoon partnerships.",
     ],
   },
   {
     org: "EagleBuilds, Mt. San Jacinto College",
     role: "Founder / President",
-    dates: "2026 – Present",
+    dates: "Aug 2026 – Present",
     bullets: [
-      "Founded the campus technical builder community for hardware and software.",
-      "Organized the inaugural MLH Hacktoberfest Hack Day with Arduino kits.",
-      "Introduced students to agentic coding with OpenAI Codex and Antigravity.",
+      "Founded MSJC's engineering builder community for hands-on student projects.",
+      "Led the inaugural MLH Hacktoberfest Hack Day on agentic coding with Codex and Antigravity.",
+      "Provided Arduino kits and guided students through building, deploying, and presenting projects.",
     ],
   },
   {
-    org: "NASA L'SPACE NPWEE — FROST",
+    org: "AWS Student Builder Group, Mt. San Jacinto College",
+    role: "Group Leader",
+    dates: "Nov 2026 – Present",
+    bullets: [
+      "Selected as an AWS Student Builder Group Leader to establish MSJC's campus builder community.",
+      "Develop an initial plan for hands-on cloud and software programming with peer learning.",
+      "Explore AWS Builder Center and Skill Builder resources to inform community programming.",
+    ],
+  },
+  {
+    org: "NASA L'SPACE NPWEE, FROST Team",
     role: "Project Manager",
-    dates: "Sep 2026 – Present",
+    dates: "Sept 2026 – Present",
     bullets: [
-      "Manage a team researching propulsor icing prediction and ice shedding.",
-      "Coordinate literature, simulation, software and validation workstreams.",
-    ],
-  },
-  {
-    org: "Stanford Science Small Groups",
-    role: "Research Participant",
-    dates: "2026",
-    bullets: [
-      "Selected for a 10-week mentored program in RF remote sensing for search and rescue.",
+      "Manage FROST, an interdisciplinary research effort modeling propulsor icing and ice shedding.",
+      "Coordinate literature, simulation, software, and validation work across project subteams.",
+      "Integrate technical research and subteam deliverables into a NASA-style aerospace proposal.",
     ],
   },
 ];
 
-export const additionalRoles: ResumeRole[] = [
-  {
-    org: "Amazon Web Services (AWS)",
-    role: "Student Builder Group Leader",
-    dates: "2026 – Present",
-    bullets: [
-      "Developing a campus builder community through workshops and projects.",
-    ],
-  },
-];
+export const additionalRoles: ResumeRole[] = [];
 
 export const projects: ResumeProject[] = [
   {
-    name: "DocuSpace — N-body orbital mechanics simulator",
-    stack: "TypeScript",
+    name: "Onboard UAS Object-Detection Pipeline",
+    stack: "Computer Vision / Embedded Systems",
     bullets: [
-      "Built a browser N-body simulator with Leapfrog, RK4 and Wisdom-Holman.",
-      "Validated Mercury through Neptune against JPL Horizons over one year.",
-      "Reached 88.7% aggregate position and velocity agreement on benchmarks.",
+      "Developed a Raspberry Pi YOLO pipeline for onboard UAS object-detection experiments.",
+      "Connected image capture, inference, and telemetry workflows for aerial target mapping.",
+      "Adapted lightweight vision models for edge deployment in off-grid environments.",
     ],
   },
   {
-    name: "Onboard UAS Object Detection Pipeline",
-    stack: "Python · Raspberry Pi 5",
-    dates: "Aug 2025",
+    name: "DocuSpace, Orbital Mechanics Simulation Platform",
+    stack: "Orbital Mechanics / Numerical Methods",
     bullets: [
-      "Built a Raspberry Pi 5 module for real-time capture and inference on drone imagery.",
-      "Fed detections into telemetry and mapped frames via photogrammetry.",
-    ],
-  },
-  {
-    name: "Inkscape Ethical AI Dataset Infrastructure",
-    stack: "Python · MongoDB",
-    bullets: [
-      "Implemented SHA-256 and perceptual hashing with Hamming-distance search.",
-      "Added MongoDB role permissions and audit logs for dataset access.",
+      "Built a TypeScript N-body simulator with Leapfrog, RK4, and Wisdom-Holman integrators.",
+      "Reached 88.7% aggregate position and velocity agreement against JPL Horizons one-year benchmarks.",
+      "Built an interactive browser sandbox for Solar System configuration and visualization.",
     ],
   },
 ];
 
 export const skillGroups = [
-  { label: "Languages", items: "Python, TypeScript, Bash" },
+  { label: "Programming Languages", items: "C++, Python, TypeScript, Java, MATLAB" },
   {
-    label: "Robotics",
-    items: "ArduPilot, Cube Orange Plus, Raspberry Pi 5, sensor integration, 77 GHz radar",
+    label: "Technical Skills",
+    items: "Autonomous UAS, embedded systems, computer vision, orbital mechanics, numerical methods",
   },
   {
-    label: "Simulation",
-    items: "N-body and orbital mechanics, Leapfrog, RK4, Wisdom-Holman, numerical methods",
+    label: "Tools / Frameworks",
+    items: "Raspberry Pi, ArduPilot, MAVLink/MAVSDK, YOLO, Linux, Git, MongoDB, CAD",
   },
-  { label: "Perception", items: "Computer vision, object detection, photogrammetry, edge inference" },
-  { label: "Practice", items: "Linux, Git, LaTeX, MongoDB, NASA-style proposal writing and peer review" },
 ];
 
 export const honors = [
-  "QWER Hacks @ UCLA — Best Idea; Best Use of MongoDB (Inkscape Ethical AI Dataset)",
-  "NASA Community College Aerospace Scholars (NCAS)",
+  "NASA Space Apps Temecula Local Lead; 200+ combined registrants; coordinated six local award categories.",
+  "Y Combinator Full Stack Hackathon: Top 250; QWER Hacks @ UCLA: Best Idea and Best Use of MongoDB.",
+  "MLH Hackcon Scholarship; MLH DevRelCon Scholar; Science Olympiad: 2nd Air Trajectory, 7th Wind Power; AP Capstone Diploma; Phi Theta Kappa.",
 ];

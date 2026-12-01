@@ -59,10 +59,9 @@ export const profile = {
   tagline: "Mt. San Jacinto College → B.S. Aerospace Engineering",
   location: "Temecula, California",
   targetRole: "Guidance, navigation and control",
-  // No email address was supplied with the source material, and inventing one
-  // would be a fabrication. Add it here and it appears in the footer, the
-  // print letterhead and the terminal's contact command automatically.
-  email: "",
+  // Taken from the supplied resume PDF.
+  email: "rfarrales25@gmail.com",
+  phone: "619-606-7321",
   linkedin: "https://www.linkedin.com/in/roland-farrales-0aa69a376",
   github: "https://github.com/bl3rred",
 };
@@ -172,7 +171,7 @@ export const experiences: Experience[] = [
   },
 ];
 
-export const contactNote = "Email available on request via LinkedIn.";
+export const contactNote = "rfarrales25@gmail.com · 619-606-7321";
 
 export const resume = {
   available: true as const,
