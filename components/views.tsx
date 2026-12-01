@@ -3,7 +3,6 @@
 import type { ReactNode } from "react";
 import AsciiUav from "./AsciiUav";
 import {
-  conceptualNotice,
   experiences,
   pathway,
   references,
@@ -568,7 +567,7 @@ export function HelpView() {
           </tbody>
         </table>
         <p className="view__foot">
-          Arrow keys walk the history, Tab completes a command. {conceptualNotice}
+          Arrow keys walk the history, Tab completes a command.
         </p>
       </Body>
     </>

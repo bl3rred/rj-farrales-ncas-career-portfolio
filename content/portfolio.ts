@@ -283,6 +283,3 @@ export const references: Reference[] = [
 
 export const aiDisclosure =
   "AI use: I used ChatGPT and Claude to research NASA career resources, to help structure and draft the written sections of this portfolio, and to help write the website code. I verified every claim about my own experience and edited all text; the engineering work described is my own.";
-
-export const conceptualNotice =
-  "Conceptual visualization — a generic multirotor over terrain. Not flight data, not Aerotype telemetry, and not a representation of measured performance.";
