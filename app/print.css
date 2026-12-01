@@ -1,0 +1,474 @@
+/* ------------------------------------------------------------------
+   Print. Nothing in the portfolio content is hidden here: only the
+   interface is. The terminal is the website; the document is the PDF.
+   ------------------------------------------------------------------ */
+
+@page {
+  size: letter;
+  margin: 0.5in 0.55in 0.55in;
+}
+
+@media print {
+  html,
+  body {
+    height: auto;
+    overflow: visible;
+    background: #ffffff !important;
+    color: #111111 !important;
+    font-size: 10pt;
+    line-height: 1.42;
+    -webkit-print-color-adjust: economy;
+  }
+
+  /* Interface removed. */
+  .app,
+  .term,
+  .scene,
+  .rshell,
+  .uav,
+  .term::after,
+  .entry__figure img {
+    display: none !important;
+  }
+
+  .print-root {
+    display: block !important;
+  }
+
+  a {
+    color: #111111;
+    text-decoration: none;
+  }
+
+  /* ------------------------------------------------------- portfolio doc */
+  .doc {
+    margin: 0;
+    padding: 0;
+    max-width: none;
+    font-family: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif;
+    color: #111111;
+  }
+
+  .doc__head {
+    border-bottom: 1.4pt solid #111111;
+    padding-bottom: 8pt;
+  }
+
+  .doc__eyebrow {
+    margin: 0 0 4pt;
+    font-size: 7.4pt;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: #444444;
+  }
+
+  .doc__name {
+    margin: 0;
+    font-size: 25pt;
+    line-height: 1.02;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+  }
+
+  .doc__tagline {
+    margin: 5pt 0 0;
+    font-size: 10pt;
+    color: #222222;
+  }
+
+  .doc__meta {
+    margin: 2pt 0 0;
+    font-size: 8pt;
+    color: #444444;
+  }
+
+  .doc__section {
+    margin-top: 14pt;
+    padding-top: 10pt;
+    border-top: 0.6pt solid #cccccc;
+    break-inside: auto;
+  }
+
+  .doc__section:first-of-type {
+    border-top: 0;
+    padding-top: 12pt;
+  }
+
+  .doc__index {
+    margin: 0 0 2pt;
+    font-size: 7pt;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #555555;
+  }
+
+  .doc__h {
+    margin: 0;
+    font-size: 12.5pt;
+    line-height: 1.2;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    break-after: avoid;
+  }
+
+  .doc__rule {
+    width: 24pt;
+    height: 1.4pt;
+    margin: 4pt 0 8pt;
+    background: #111111;
+  }
+
+  .doc__lede {
+    margin: 0 0 7pt;
+    font-size: 8.6pt;
+    color: #333333;
+    max-width: 92%;
+  }
+
+  .doc__para {
+    margin: 0 0 6pt;
+    font-size: 9.4pt;
+    line-height: 1.45;
+    orphans: 3;
+    widows: 3;
+  }
+
+  .doc__para--muted {
+    color: #333333;
+  }
+
+  .doc__label {
+    margin: 8pt 0 3pt;
+    font-size: 7pt;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #666666;
+  }
+
+  .doc__skills {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .doc__skill {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 8pt;
+    padding: 4pt 0;
+    border-bottom: 0.5pt solid #e2e2e2;
+    break-inside: avoid;
+  }
+
+  .doc__skill-name {
+    font-size: 8.8pt;
+    font-weight: 600;
+  }
+
+  .doc__skill-tag {
+    font-size: 6.6pt;
+    letter-spacing: 0.08em;
+    color: #555555;
+    text-transform: uppercase;
+  }
+
+  .doc__skill-body {
+    grid-column: 1 / -1;
+    font-size: 8.4pt;
+    color: #333333;
+  }
+
+  .doc__entry {
+    padding: 7pt 8pt;
+    margin-bottom: 7pt;
+    border: 0.6pt solid #cccccc;
+    break-inside: avoid;
+  }
+
+  .doc__entry-status {
+    margin: 0 0 2pt;
+    font-size: 6.4pt;
+    letter-spacing: 0.1em;
+    color: #444444;
+  }
+
+  .doc__entry-title {
+    margin: 0;
+    font-size: 10.4pt;
+  }
+
+  .doc__entry-meta {
+    margin: 1pt 0 4pt;
+    font-size: 7.6pt;
+    color: #555555;
+  }
+
+  .doc__align-label {
+    margin: 5pt 0 2pt;
+    font-size: 6.6pt;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #333333;
+  }
+
+  .doc__figure {
+    margin: 5pt 0 0;
+  }
+
+  .doc__figure figcaption {
+    font-size: 7.2pt;
+    color: #444444;
+  }
+
+  .doc__resume {
+    border-top: 0.6pt solid #dddddd;
+    padding-top: 8pt;
+  }
+
+  .doc__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.4pt;
+    margin: 6pt 0;
+  }
+
+  .doc__table th {
+    width: 26%;
+    text-align: left;
+    vertical-align: top;
+    padding: 3pt 8pt 3pt 0;
+    border-bottom: 0.5pt solid #e4e4e4;
+    color: #222222;
+    font-weight: 600;
+  }
+
+  .doc__table td {
+    padding: 3pt 0;
+    border-bottom: 0.5pt solid #e4e4e4;
+    color: #333333;
+  }
+
+  .doc__chain {
+    margin: 4pt 0 0;
+    padding-left: 14pt;
+    font-size: 8.4pt;
+    color: #333333;
+  }
+
+  .doc__chain li {
+    margin-bottom: 2pt;
+  }
+
+  .doc__refs {
+    margin: 4pt 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: none;
+    font-size: 7.8pt;
+    line-height: 1.4;
+  }
+
+  .doc__refs li {
+    display: flex;
+    gap: 5pt;
+    padding: 3pt 0;
+    border-bottom: 0.5pt solid #ececec;
+    break-inside: avoid;
+    overflow-wrap: anywhere;
+  }
+
+  .doc__ref-num {
+    flex: none;
+    color: #111111;
+  }
+
+  .doc__refs a {
+    color: #333333;
+    word-break: break-all;
+  }
+
+  .doc__foot {
+    margin-top: 12pt;
+    padding-top: 7pt;
+    border-top: 1.2pt solid #111111;
+    break-inside: avoid;
+  }
+
+  .doc__ai {
+    margin: 0;
+    font-size: 7.2pt;
+    line-height: 1.42;
+    color: #333333;
+  }
+
+  .doc__contact {
+    margin: 4pt 0 0;
+    font-size: 7pt;
+    color: #555555;
+  }
+
+  /* --------------------------------------------------------- the resume */
+  .rdoc {
+    font-family: Charter, "Bitstream Charter", "Sitka Text", Georgia, "Times New Roman", serif;
+    color: #111111;
+    font-size: 10pt;
+    line-height: 1.24;
+  }
+
+  .rdoc__head {
+    text-align: center;
+    border-bottom: 1.2pt solid #111111;
+    padding-bottom: 4pt;
+  }
+
+  .rdoc__name {
+    margin: 0;
+    font-size: 17pt;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+  }
+
+  .rdoc__contact,
+  .rdoc__status {
+    margin: 2pt 0 0;
+    font-size: 8.2pt;
+    color: #222222;
+  }
+
+  .rdoc__section {
+    margin-top: 5.5pt;
+  }
+
+  .rdoc__h {
+    margin: 0 0 3pt;
+    padding-bottom: 1.5pt;
+    border-bottom: 0.8pt solid #111111;
+    font-size: 9.6pt;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    break-after: avoid;
+  }
+
+  .rdoc__row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10pt;
+    break-after: avoid;
+  }
+
+  .rdoc__dates {
+    font-style: italic;
+    white-space: nowrap;
+    color: #222222;
+  }
+
+  .rdoc__block {
+    margin-bottom: 3pt;
+    break-inside: avoid;
+  }
+
+  .rdoc__bullets {
+    margin: 1pt 0 0;
+    padding-left: 12pt;
+  }
+
+  .rdoc__bullets li {
+    margin-bottom: 0.5pt;
+    line-height: 1.24;
+  }
+
+  .rdoc__stack {
+    font-style: italic;
+  }
+
+  .rdoc__skill {
+    margin: 1pt 0;
+    font-size: 9.2pt;
+  }
+
+  .rdoc__section:last-child .rdoc__bullets {
+    margin-top: 1pt;
+  }
+
+  /* Standalone resume page: one clean sheet with no site chrome. */
+  .rshell + .rdoc {
+    max-width: 7.5in;
+    margin: 0 auto;
+    padding-top: 0;
+  }
+}
+
+/* Screen-only layout for the standalone resume page. */
+@media screen {
+.rshell ~ .rdoc {
+  width: min(7.5in, calc(100vw - 40px));
+  margin: 74px auto 40px;
+  padding: 46px 44px;
+  background: #fbfaf7;
+  color: #14140f;
+  font-family: Charter, "Bitstream Charter", "Sitka Text", Georgia, "Times New Roman", serif;
+  font-size: 11pt;
+  line-height: 1.28;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.rshell ~ .rdoc a {
+  color: #14140f;
+}
+
+.rshell ~ .rdoc .rdoc__head {
+  text-align: center;
+  border-bottom: 1.2pt solid #14140f;
+  padding-bottom: 7px;
+}
+
+.rshell ~ .rdoc .rdoc__name {
+  margin: 0;
+  font-size: 19pt;
+  letter-spacing: 0.05em;
+}
+
+.rshell ~ .rdoc .rdoc__contact,
+.rshell ~ .rdoc .rdoc__status {
+  margin: 3px 0 0;
+  font-size: 9pt;
+}
+
+.rshell ~ .rdoc .rdoc__section {
+  margin-top: 11px;
+}
+
+.rshell ~ .rdoc .rdoc__h {
+  margin: 0 0 4px;
+  padding-bottom: 2px;
+  border-bottom: 0.8pt solid #14140f;
+  font-size: 10pt;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.rshell ~ .rdoc .rdoc__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.rshell ~ .rdoc .rdoc__dates {
+  font-style: italic;
+  white-space: nowrap;
+}
+
+.rshell ~ .rdoc .rdoc__block {
+  margin-bottom: 6px;
+}
+
+.rshell ~ .rdoc .rdoc__bullets {
+  margin: 2px 0 0;
+  padding-left: 16px;
+}
+
+.rshell ~ .rdoc .rdoc__skill {
+  margin: 2px 0;
+}
+}
