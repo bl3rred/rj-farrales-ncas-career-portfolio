@@ -93,33 +93,27 @@ Other scripts: `npm run typecheck`, `npm run build`, `npm run start`.
 
 ## Deploy
 
-The site is a static export (`output: "export"`, `trailingSlash: true`) so it can be hosted on
-GitHub Pages with no server. `.github/workflows/deploy.yml` builds on every push to `main`,
-typechecks first, writes `out/.nojekyll`, and publishes `out/` through the Pages actions.
+The site is a static export (`output: "export"`, `trailingSlash: true`), so it needs no server.
 
-GitHub Pages serves project sites from a sub-path, so the workflow sets
+**GitHub Pages (live).** Pages is served from the `gh-pages` branch of
+`bl3rred/rj-farrales-ncas-career-portfolio`. To publish an update:
+
+```bash
+MSYS2_ENV_CONV_EXCL='NEXT_PUBLIC_BASE_PATH' NEXT_PUBLIC_BASE_PATH='/rj-farrales-ncas-career-portfolio' npm run build
+touch out/.nojekyll
+rm -rf /tmp/pages && mkdir -p /tmp/pages && cp -r out/. /tmp/pages/
+cd /tmp/pages && git init -b gh-pages && git add -A   && git commit -m "Publish static site"   && git remote add origin https://github.com/bl3rred/rj-farrales-ncas-career-portfolio.git   && git push -f origin gh-pages
+```
+
+`MSYS2_ENV_CONV_EXCL` stops Git Bash from rewriting the leading `/` into a Windows path.
+
+GitHub Pages serves project sites from a sub-path, so the build sets
 `NEXT_PUBLIC_BASE_PATH=/rj-farrales-ncas-career-portfolio`. That value feeds `next.config.ts`
-(base path and asset prefix) and `lib/asset.ts` (files in `public/`). If you fork this to another
-repository, change that one value.
+(base path and asset prefix) and `lib/asset.ts` (every file in `public/`). Change that one value
+if the repository is renamed.
 
-For root hosting (Vercel, Netlify, Cloudflare Pages) leave `NEXT_PUBLIC_BASE_PATH` unset. The
+A GitHub Actions workflow could replace the branch publish, but the `gh` token used here has no
+`workflow` scope, so the branch deployment is what is configured.
+
+**Root hosting** (Vercel, Netlify, Cloudflare Pages): leave `NEXT_PUBLIC_BASE_PATH` unset. The
 build then emits root-relative URLs and the same `out/` directory works as-is.
-
-## Accessibility
-
-- Semantic landmarks, one `h1` per view, focus moved to the view heading on every change, and an
-  `aria-live` region announcing it.
-- The section strip and command chips are real buttons; the prompt has a label and a
-  described-by status line.
-- Visible amber focus rings; `Escape` releases the prompt; `Ctrl`/`Cmd`+`K` returns to it.
-- `prefers-reduced-motion` removes the camera push-in, the UAV animation, the scanline pulse and
-  the caret blink.
-- Without WebGL the door falls back to a still plate and the aerial band to a static SVG. The
-  terminal is ordinary DOM, so content is readable with JavaScript disabled in the exported HTML.
-
-## Accuracy
-
-No NASA branding, no NASA logos, nothing implying NASA employment, endorsement or sponsorship.
-L'SPACE is described as a proposal academy, not an internship. Aerotype is a platform under
-development: the diagram is conceptual architecture, and no GPS-denied autonomy is claimed as
-fielded. The aerial band is a generic multirotor over a grid and is labelled conceptual.
