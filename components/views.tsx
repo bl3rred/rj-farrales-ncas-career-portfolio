@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import AsciiUav from "./AsciiUav";
 import {
   conceptualNotice,
   experiences,
@@ -95,24 +96,6 @@ function Body({ children }: { children: ReactNode }) {
 
 /* -------------------------------------------------------------------- ascii */
 
-const UAV = `
-     (A)                   (B)
-      o---------------------o
-      |          |          |
-      |   +------+------+   |
-      |   |   AEROTYPE  |   |
-      |   |   [ PI 5 ]  |   |
-      |   +------+------+   |
-      |          |          |
-      o----------+----------o
-     (D)         |        (C)
-               [CAM]
-                 |
-                 v
- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   terrain sweep . conceptual only
-`;
-
 const DIAGRAM = `
 +-----------------------------+
 |          AIRFRAME           |
@@ -144,15 +127,6 @@ function Ascii({ art, label }: { art: string; label: string }) {
       <pre className="ascii__art">{art}</pre>
       <figcaption className="ascii__cap">{label}</figcaption>
     </figure>
-  );
-}
-
-function AsciiUav() {
-  return (
-    <Ascii
-      art={UAV}
-      label="Conceptual visualization: a generic multirotor over terrain. Not flight data, not Aerotype telemetry, and not a measurement."
-    />
   );
 }
 

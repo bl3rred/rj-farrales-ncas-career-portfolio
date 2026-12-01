@@ -2088,3 +2088,12 @@ body:has(.rshell) {
   color: var(--muted);
   max-width: 78ch;
 }
+
+/* the animated drone reads a touch brighter than the static diagram */
+.ascii__anim {
+  color: var(--green);
+}
+
+.ascii__ridge {
+  color: rgba(125, 243, 163, 0.34);
+}
