@@ -2365,3 +2365,24 @@ body:has(.rshell) {
 .ascii__far {
   color: rgba(125, 243, 163, 0.3);
 }
+
+/* the flight figure draws row by row, so each row is a block of its own */
+.ascii__row {
+  display: block;
+}
+
+.ascii__led-a {
+  color: var(--amber);
+}
+
+.ascii__led-g {
+  color: #7df3a3;
+}
+
+.ascii__grid {
+  color: rgba(125, 243, 163, 0.22);
+}
+
+.ascii__ground {
+  color: var(--green-dim);
+}
