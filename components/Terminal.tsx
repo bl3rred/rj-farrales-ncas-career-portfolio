@@ -36,6 +36,7 @@ const COMMANDS = [
   "career",
   "references",
   "home",
+  "dir",
   "back",
   "clear",
   "pdf",
@@ -56,6 +57,19 @@ const ALIASES: Record<string, string> = {
   print: "pdf",
   cls: "clear",
   quit: "exit",
+  dir: "home",
+  ls: "home",
+  // the file names the home screen lists
+  "about.txt": "about",
+  "skills.txt": "skills",
+  "projects.txt": "projects",
+  "experience.txt": "experience",
+  "resume.txt": "resume",
+  "career.txt": "career",
+  "refs.txt": "references",
+  "references.txt": "references",
+  "home.txt": "home",
+  "help.txt": "help",
 };
 
 const PROMPT = "C:\\RJ>";
@@ -320,7 +334,10 @@ export default function Terminal({
     }
     if (event.key === "Tab") {
       const query = value.trim().toLowerCase();
-      const match = COMMANDS.find((command) => command.startsWith(query));
+      const files = COMMANDS.filter((command) => command !== "dir").map(
+        (command) => `${command}.txt`,
+      );
+      const match = [...COMMANDS, ...files].find((command) => command.startsWith(query));
       if (match) {
         event.preventDefault();
         setValue(match);

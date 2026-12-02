@@ -75,7 +75,7 @@ function ViewHead({
   return (
     <header className="view__head">
       <p className="view__echo">
-        <span className="view__prompt">{"C:\RJ>"}</span> {command}
+        <span className="view__prompt">C:\RJ&gt;</span> {command}
       </p>
       <h1 className="view__title" tabIndex={-1} id="view-title">
         {title}
@@ -102,20 +102,20 @@ const DIAGRAM = `
                |
 +--------------+--------------+
 |   CUBE ORANGE PLUS  /  FMU  |
-+-------+---------------------+
++-------+--------------+------+
         |              |
   +-----+------+  +----+------+
   |  PI 5      |  |  77 GHz   |
   |  + CAMERA  |  |  RADAR x2 |
   +-----+------+  +----+------+
         |              |
-        +-------+------+
-                |
-+---------------+-------------+
+        +------+-------+
+               |
++--------------+--------------+
 |    TELEMETRY / MAVSDK       |
-+---------------+-------------+
-                |
-+---------------+-------------+
++--------------+--------------+
+               |
++--------------+--------------+
 |       GROUND STATION        |
 +-----------------------------+
 `;
@@ -165,7 +165,8 @@ export function HomeView() {
       </ul>
 
       <p className="home__hint">
-        6 file(s). Every section is a command; type <b>help</b> for the full list.
+        6 file(s). Type a name with or without <b>.TXT</b>, or <b>help</b> for the
+        full list.
       </p>
 
       <AsciiUav />
@@ -210,11 +211,11 @@ export function SkillsView() {
             .filter((skill) => !skill.optional)
             .map((skill) => (
               <li key={skill.name} className="skills__item">
-                <div>
-                  <p className="skills__name">{skill.name}</p>
-                  <p className="skills__evidence">{skill.evidence}</p>
-                </div>
-                <span className="skills__tag">{skill.taxonomy}</span>
+                <p className="skills__name">
+                  {skill.name}
+                  <span className="skills__tag">{skill.taxonomy}</span>
+                </p>
+                <p className="skills__evidence">{skill.evidence}</p>
               </li>
             ))}
         </ul>
@@ -225,11 +226,11 @@ export function SkillsView() {
             .filter((skill) => skill.optional)
             .map((skill) => (
               <li key={skill.name} className="skills__item">
-                <div>
-                  <p className="skills__name">{skill.name}</p>
-                  <p className="skills__evidence">{skill.evidence}</p>
-                </div>
-                <span className="skills__tag">{skill.taxonomy}</span>
+                <p className="skills__name">
+                  {skill.name}
+                  <span className="skills__tag">{skill.taxonomy}</span>
+                </p>
+                <p className="skills__evidence">{skill.evidence}</p>
               </li>
             ))}
         </ul>
@@ -535,7 +536,7 @@ const HELP_ROWS: [string, string, string][] = [
   ["resume", "", "The complete one-page resume"],
   ["career", "", "NASA career pathway alignment"],
   ["references", "", "Citations and sources"],
-  ["home", "", "Return to the console home screen"],
+  ["home", "dir", "Return to the console home screen"],
   ["back", "", "Return to the previous view"],
   ["clear", "", "Clear the screen"],
   ["pdf", "print", "Export the portfolio as a PDF"],
@@ -567,7 +568,8 @@ export function HelpView() {
           </tbody>
         </table>
         <p className="view__foot">
-          Arrow keys walk the history, Tab completes a command.
+          Arrow keys walk the history, Tab completes a command. Sections answer to
+          either name: about or about.txt.
         </p>
       </Body>
     </>
