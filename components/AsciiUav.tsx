@@ -389,7 +389,8 @@ function render(t: number): Grid {
 
   for (const led of craft.leds) {
     const p = iso(led.p);
-    put(grid, p.x, p.y, p.d + 0.05, "*", led.kind);
+    /* the markers sit on the arms, so they are lifted clear of the disc haze */
+    put(grid, p.x, p.y, p.d + 0.6, "*", led.kind);
   }
 
   return grid;
