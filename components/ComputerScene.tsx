@@ -500,7 +500,14 @@ export default function ComputerScene({
           <span className="scene__sub">NCAS Student Challenge · Career Portfolio</span>
         </p>
         <p className="scene__hint">
-          {ready ? "Click the monitor to boot" : "Loading workstation"}
+          {ready ? (
+            <>
+              <span className="scene__mouse">Click the monitor to boot</span>
+              <span className="scene__touch">Tap the monitor to boot</span>
+            </>
+          ) : (
+            "Loading workstation"
+          )}
           <span className="scene__blink" aria-hidden="true">
             _
           </span>

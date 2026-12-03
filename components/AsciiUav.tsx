@@ -16,14 +16,79 @@ type Face = {
   part: number;
 };
 
-const W = 96;
-const H = 24;
 const TICK = 70;
 
+/* Two drawings of the same craft. The wide one has room for the haze inside
+   the rotor discs; the narrow one is the same isometric at a coarser scale, so
+   it fits a phone without being cropped or shrunk to a smear. */
+type Profile = {
+  w: number;
+  h: number;
+  col: number;
+  row: number;
+  lift: number;
+  disc: number;
+  haze: boolean;
+  plan: boolean;
+  stroke: number;
+  shadow: number;
+};
+
+/* a phone cannot show a 96 column isometric: shrink it and the drawing turns
+   to mush. It gets the plan view instead, drawn from the same model and big
+   enough to read, which is how the craft was drawn before. */
+const WIDE: Profile = {
+  w: 96,
+  h: 24,
+  col: 30,
+  row: 7.4,
+  lift: 14,
+  disc: 0.36,
+  haze: true,
+  plan: false,
+  stroke: 2,
+  shadow: 0.62,
+};
+
+const NARROW: Profile = {
+  w: 46,
+  h: 26,
+  col: 15,
+  row: 9,
+  lift: 22,
+  disc: 0.36,
+  haze: true,
+  plan: true,
+  stroke: 1,
+  shadow: 0.12,
+};
+
 /* isometric: one character cell across is 2 cells down on a 26 degree line */
-const COL = 30;
-const ROW = 7.4;
-const LIFT = 14;
+let W = WIDE.w;
+let H = WIDE.h;
+let COL = WIDE.col;
+let ROW = WIDE.row;
+let LIFT = WIDE.lift;
+let DISC = WIDE.disc;
+let HAZE = WIDE.haze;
+let PLAN = WIDE.plan;
+let STROKE = WIDE.stroke;
+let SHADOW_Y = WIDE.shadow;
+let HAZE_DIV = 2;
+
+function applyProfile(profile: Profile) {
+  W = profile.w;
+  H = profile.h;
+  COL = profile.col;
+  ROW = profile.row;
+  LIFT = profile.lift;
+  DISC = profile.disc;
+  HAZE = profile.haze;
+  PLAN = profile.plan;
+  STROKE = profile.stroke;
+  SHADOW_Y = profile.shadow;
+  HAZE_DIV = 2;
+}
 
 const FILL = 1;
 const AMBER = 2;
@@ -224,6 +289,15 @@ function buildCraft(t: number): Craft {
 type Spot = { x: number; y: number; d: number };
 
 function iso(p: V): Spot {
+  if (PLAN) {
+    /* straight down: the craft keeps its true plan, and height only decides
+       what is drawn on top of what */
+    return {
+      x: W / 2 + p[0] * COL,
+      y: H / 2 - p[2] * ROW - p[1] * LIFT,
+      d: p[1] + (p[0] + p[2]) * 0.02,
+    };
+  }
   return {
     x: W / 2 + (p[0] - p[2]) * COL,
     y: H / 2 + 1 + (p[0] + p[2]) * ROW - p[1] * LIFT,
@@ -288,7 +362,15 @@ function line(grid: Grid, a: Spot, b: Spot, ch: string, cls: number, bias = 0) {
   const steps = Math.max(2, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) * 1.6));
   for (let i = 0; i <= steps; i += 1) {
     const k = i / steps;
-    put(grid, a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, a.d + (b.d - a.d) * k + bias, ch, cls, true);
+    put(
+      grid,
+      a.x + (b.x - a.x) * k,
+      a.y + (b.y - a.y) * k,
+      a.d + (b.d - a.d) * k + bias,
+      ch,
+      cls,
+      STROKE > 1,
+    );
   }
 }
 
@@ -299,7 +381,7 @@ function disc(grid: Grid, c: V, radius: number) {
   for (let i = 0; i <= steps; i += 1) {
     const a = (i / steps) * TAU;
     const p = iso([c[0] + Math.cos(a) * radius, c[1], c[2] + Math.sin(a) * radius]);
-    put(grid, p.x, p.y, p.d + 0.03, "@", RING, true);
+    put(grid, p.x, p.y, p.d + 0.03, "@", RING, STROKE > 1);
   }
   const corners = [
     iso([c[0] + radius, c[1], c[2]]),
@@ -311,9 +393,10 @@ function disc(grid: Grid, c: V, radius: number) {
   const right = Math.max(...corners.map((p) => p.x));
   const top = Math.min(...corners.map((p) => p.y));
   const bottom = Math.max(...corners.map((p) => p.y));
+  if (!HAZE) return;
   for (let y = Math.round(top); y <= Math.round(bottom); y += 1) {
     for (let x = Math.round(left); x <= Math.round(right); x += 1) {
-      if (((x + y) & 1) === 1) continue;
+      if ((x + y) % HAZE_DIV !== 0) continue;
       const back = invert(x, y, c);
       if (!back) continue;
       const r = Math.hypot(back[0] - c[0], back[2] - c[2]) / radius;
@@ -326,6 +409,11 @@ function disc(grid: Grid, c: V, radius: number) {
 
 /* undoes the isometric shear for a cell on a horizontal plane at height c[1] */
 function invert(x: number, y: number, c: V): V | null {
+  if (PLAN) {
+    const px = (x - W / 2) / COL;
+    const pz = (H / 2 - c[1] * LIFT - y) / ROW;
+    return [px, c[1], pz];
+  }
   const u = (x - W / 2) / COL;
   const v = (y - (H / 2 + 1) + c[1] * LIFT) / ROW;
   return [(u + v) / 2, c[1], (v - u) / 2];
@@ -343,16 +431,21 @@ function ellipse(
   for (let i = 0; i <= steps; i += 1) {
     const a = (i / steps) * TAU;
     const p = iso([c[0] + Math.cos(a) * radius, c[1], c[2] + Math.sin(a) * radius]);
-    put(grid, p.x, p.y, p.d + bias, ch, cls, true);
+    put(grid, p.x, p.y, p.d + bias, ch, cls, STROKE > 1);
   }
 }
 
-function render(t: number): Grid {
+type Cell = { ch: string; cls: number };
+
+type Frame = { cells: Cell[]; w: number; h: number };
+
+function render(t: number, narrow: boolean): Frame {
+  applyProfile(narrow ? NARROW : WIDE);
   const grid = blank();
   const craft = buildCraft(t);
 
   /* the shadow on the floor: an ellipse of dots a little way below */
-  ellipse(grid, [0, -0.62, 0], 0.78, ".", SHADOW);
+  ellipse(grid, [0, -SHADOW_Y, 0], 0.78, ".", SHADOW);
 
   /* the top panels carry the drawing: each one is laid down as a solid before
      its outline goes on, so a panel hides whatever passes underneath it and the
@@ -375,13 +468,13 @@ function render(t: number): Grid {
 
   /* rotors: a blurred disc, with three blades turning inside it */
   for (const rotor of craft.rotors) {
-    disc(grid, rotor.c, 0.36);
+    disc(grid, rotor.c, DISC);
     for (let i = 0; i < 3; i += 1) {
       const a = rotor.spin + (i * TAU) / 3;
       const p = iso([
-        rotor.c[0] + Math.cos(a) * 0.34,
+        rotor.c[0] + Math.cos(a) * DISC * 0.94,
         rotor.c[1],
-        rotor.c[2] + Math.sin(a) * 0.34,
+        rotor.c[2] + Math.sin(a) * DISC * 0.94,
       ]);
       line(grid, iso(rotor.c), p, "-", RING, 0.032);
     }
@@ -393,19 +486,25 @@ function render(t: number): Grid {
     put(grid, p.x, p.y, p.d + 0.6, "*", led.kind);
   }
 
-  return grid;
+  return { cells: cellsOf(grid), w: W, h: H };
+}
+
+function cellsOf(grid: Grid): Cell[] {
+  const cells: Cell[] = new Array(W * H);
+  for (let i = 0; i < W * H; i += 1) cells[i] = { ch: grid.ch[i] || " ", cls: grid.cls[i] };
+  return cells;
 }
 
 /* ------------------------------------------------------------------- view -- */
 
 type Run = { text: string; cls: number };
 
-function runsOf(grid: Grid, y: number): Run[] {
+function runsOf(grid: Cell[], y: number, width: number): Run[] {
   const runs: Run[] = [];
-  for (let x = 0; x < W; x += 1) {
-    const i = y * W + x;
-    const cls = grid.cls[i];
-    const ch = grid.ch[i] || " ";
+  for (let x = 0; x < width; x += 1) {
+    const i = y * width + x;
+    const cls = grid[i].cls;
+    const ch = grid[i].ch;
     const last = runs[runs.length - 1];
     if (last && last.cls === cls) last.text += ch;
     else runs.push({ text: ch, cls });
@@ -418,6 +517,16 @@ export default function AsciiUav() {
   const [t, setT] = useState(0);
   const boxRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
+  const [narrow, setNarrow] = useState(false);
+
+  /* the phone gets the coarse drawing, which fits without cropping */
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 900px)");
+    const apply = () => setNarrow(query.matches);
+    apply();
+    query.addEventListener("change", apply);
+    return () => query.removeEventListener("change", apply);
+  }, []);
 
   useEffect(() => {
     const node = boxRef.current;
@@ -437,14 +546,14 @@ export default function AsciiUav() {
     return () => window.clearInterval(id);
   }, [visible]);
 
-  const grid = render(t);
+  const frame = render(t, narrow);
 
   return (
     <figure className="ascii" ref={boxRef}>
       <pre className="ascii__art ascii__anim" aria-hidden="true">
-        {Array.from({ length: H }, (_, y) => (
+        {Array.from({ length: frame.h }, (_, y) => (
           <span key={y} className="ascii__row">
-            {runsOf(grid, y).map((run, i) => (
+            {runsOf(frame.cells, y, frame.w).map((run, i) => (
               <span key={i} className={CLASS_NAME[run.cls]}>
                 {run.text}
               </span>

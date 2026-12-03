@@ -2395,3 +2395,110 @@ body:has(.rshell) {
 .ascii__ring {
   color: rgba(125, 243, 163, 0.78);
 }
+
+/* ------------------------------------------------------- small screens
+   Phones and tablets: the flight figure picks a coarser drawing in the
+   component, and nothing here is allowed to push the page sideways. */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.scene__touch {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .scene__mouse {
+    display: none;
+  }
+
+  .scene__touch {
+    display: inline;
+  }
+}
+
+/* the flight figure is sized from the viewport, so it is never clipped */
+.ascii__anim {
+  width: max-content;
+  max-width: 100%;
+  margin-inline: auto;
+  font-size: clamp(7px, calc((100vw - 104px) / 57.6), 11px);
+}
+
+.term__out {
+  overflow-x: hidden;
+}
+
+.term__input {
+  padding-left: max(var(--pad), env(safe-area-inset-left));
+  padding-right: max(var(--pad), env(safe-area-inset-right));
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+.term__bar {
+  padding-top: env(safe-area-inset-top);
+}
+
+@media (max-width: 720px) {
+  /* iOS zooms the whole page when a field under 16px takes focus */
+  .term__input,
+  .term__field {
+    font-size: 16px;
+  }
+
+  .term__out {
+    padding: 14px 16px 18px;
+  }
+
+  .help {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .help th,
+  .help td {
+    padding-right: 6px;
+    font-size: 11px;
+  }
+
+  .refs__item {
+    font-size: 11px;
+    overflow-wrap: anywhere;
+  }
+
+  .entry__title,
+  .role__org {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 900px) {
+  .ascii__anim {
+    font-size: clamp(8px, calc((100vw - 74px) / 27.6), 20px);
+  }
+
+  .term .view__title,
+  .term .home__name {
+    font-size: 14px;
+    letter-spacing: 0.08em;
+  }
+}
+
+/* landscape phones: the door chrome has to stay out of the monitor */
+@media (max-height: 480px) {
+  .scene__chrome {
+    padding: 14px 18px 10px;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .scene__sub {
+    display: none;
+  }
+
+  .scene__hint {
+    font-size: 10px;
+  }
+}
