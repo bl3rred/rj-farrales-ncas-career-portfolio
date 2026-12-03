@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 300" role="img" aria-labelledby="dtitle ddesc">
+  <title id="dtitle">Aerotype system block diagram</title>
+  <desc id="ddesc">Airframe and autopilot connected to a companion computer, a camera payload, a telemetry radio and a ground station. Conceptual architecture of a platform under development.</desc>
+  <defs>
+    <style>
+      .box { fill: #121614; stroke: rgba(232,230,225,0.28); stroke-width: 1; }
+      .box-accent { fill: #14180f; stroke: rgba(255,176,0,0.45); stroke-width: 1; }
+      .lbl { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #E8E6E1; }
+      .sub { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 9px; fill: #A8ADA6; }
+      .wire { stroke: rgba(232,230,225,0.32); stroke-width: 1; fill: none; }
+      .wire-accent { stroke: rgba(255,176,0,0.5); stroke-width: 1; fill: none; stroke-dasharray: 4 4; }
+      .pin { fill: #7DF3A3; }
+    </style>
+  </defs>
+
+  <rect x="24" y="96" width="150" height="66" class="box" />
+  <text x="38" y="122" class="lbl">Airframe</text>
+  <text x="38" y="138" class="sub">multirotor, payload mount</text>
+
+  <rect x="222" y="96" width="150" height="66" class="box" />
+  <text x="236" y="122" class="lbl">Autopilot</text>
+  <text x="236" y="138" class="sub">attitude, rate, navigation</text>
+
+  <rect x="420" y="40" width="170" height="66" class="box-accent" />
+  <text x="434" y="66" class="lbl">Companion computer</text>
+  <text x="434" y="82" class="sub">inference, mission logic</text>
+
+  <rect x="420" y="152" width="170" height="66" class="box" />
+  <text x="434" y="178" class="lbl">Camera payload</text>
+  <text x="434" y="194" class="sub">capture, frame pipeline</text>
+
+  <rect x="638" y="96" width="140" height="66" class="box" />
+  <text x="652" y="122" class="lbl">Telemetry</text>
+  <text x="652" y="138" class="sub">link to ground station</text>
+
+  <rect x="638" y="196" width="140" height="52" class="box" />
+  <text x="652" y="220" class="lbl">Ground station</text>
+  <text x="652" y="235" class="sub">planning, review</text>
+
+  <path d="M174 129 H222" class="wire" />
+  <path d="M372 118 H396 V73 H420" class="wire" />
+  <path d="M372 140 H396 V185 H420" class="wire-accent" />
+  <path d="M590 73 H614 V120 H638" class="wire" />
+  <path d="M505 106 V152" class="wire-accent" />
+  <path d="M590 129 H614 V222 H638" class="wire" />
+
+  <circle cx="174" cy="129" r="2.4" class="pin" />
+  <circle cx="372" cy="118" r="2.4" class="pin" />
+  <circle cx="372" cy="140" r="2.4" class="pin" />
+  <circle cx="590" cy="73" r="2.4" class="pin" />
+
+  <text x="24" y="24" class="sub">CONCEPTUAL ARCHITECTURE — PLATFORM UNDER DEVELOPMENT</text>
+  <line x1="24" y1="34" x2="164" y2="34" stroke="rgba(255,176,0,0.5)" />
+  <text x="24" y="278" class="sub">Not a wiring diagram. No flight data. Interfaces shown at the subsystem level.</text>
+</svg>
