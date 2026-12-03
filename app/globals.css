@@ -2358,8 +2358,8 @@ body:has(.rshell) {
 /* the flight figure is the one place the console draws a picture: give it the
    size the rest of the screen gives its text, and lift the ridge off the glass */
 .ascii__anim {
-  font-size: 13px;
-  line-height: 1.12;
+  font-size: 11px;
+  line-height: 1;
 }
 
 .ascii__far {
@@ -2380,9 +2380,18 @@ body:has(.rshell) {
 }
 
 .ascii__grid {
-  color: rgba(125, 243, 163, 0.22);
+  color: rgba(125, 243, 163, 0.2);
 }
 
-.ascii__ground {
-  color: var(--green-dim);
+/* the airframe: character density does the shading, this is the phosphor */
+.ascii__craft {
+  color: var(--green);
+}
+
+.ascii__shadow {
+  color: rgba(125, 243, 163, 0.14);
+}
+
+.ascii__ring {
+  color: rgba(125, 243, 163, 0.78);
 }
